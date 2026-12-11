@@ -1,0 +1,103 @@
+deck "Shortcuts in ML-basierten Intrusion-Detection-Systemen"
+theme "./theme.forme"
+
+slide @titel layout=title {
+  fill @title "Shortcut Detection with XAI Approaches"
+  fill @author "Florian Kaiser"
+  text @untertitel "Strukturierung der Zwischenpräsentation – Termin 2" style=lead color=$primary x=152 y=@title.bottom+16 w=1152
+}
+
+section "Thema"
+
+slide @nachtrag layout=content {
+  fill @title "Nachtrag zu Termin 1"
+  column @inhalt within=content gap=32 fill=$panel stroke=$border stroke.width=2 radius=32 pad=40 h=($content.h-2*$gap) w=($content.w-2*$gap) {
+    text "**Ergänzung:** In Termin 1 wurden die Wissenschaftlichen Fragen nicht klar genug formuliert."
+    text "Welche Shortcuts wurden in ML-basierten IDS nachgewiesen und worauf gehen sie zurück?"
+    text "Lassen sich Clever-Hans-Effekte in (anomaliebasierten) IDS mit XAI-Methoden aufdecken?"
+  }
+}
+    
+  
+
+slide @thema layout=content {
+  fill @title "Thema & Leitfrage"
+  column @inhalt within=content gap=32 {
+    text @leitfrage "**Leitfrage:** Welche Shortcuts wurden in **ML-basierten Intrusion-Detection-Systemen** nachgewiesen und worauf gehen sie zurück?" style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=40
+    row @karten h=360 gap=$gap {
+      use @einordnung panel title="Einordnung" body="**Seminarthema:** Shortcut Detection with XAI Approaches\n\n**Zwischenpräsi: das Problem**, Shortcuts in IDS und ihre Ursachen\n\n**Abschlusspräsi:** eigenständig, Fokus auf XAI-Methoden zur Erkennung"
+      use @frage panel title="Anfängliche Frage" body="**Vorher:** „Warum sind IDS **besonders** anfällig?“\n\n„Besonders“ behauptet einen **Vergleich mit anderen Domänen**. Dafür gibt es keine Studien und/oder Metriken."
+    }
+  }
+  notes "Leitfrage bewusst ohne Vergleich mit anderen Domänen formuliert."
+}
+
+section "Aufbau"
+
+slide @aufbau layout=content {
+  fill @title "Geplanter Aufbau"
+  row @schritte x=$margin y=$content.y w=$content.w gap=32 {
+    column @s1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=24 {
+      text @n1 "1" style=h2 color=$primary fill=$step radius=36 w=72 h=72 pad=0 valign=middle
+      text @t1 "**Motivation**\nBenchmark-Werte gegen Ergebnisse im echten Netz" style=body
+    }
+    column @s2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=24 {
+      text @n2 "2" style=h2 color=$primary fill=$step radius=36 w=72 h=72 pad=0 valign=middle
+      text @t2 "**Grundlagen**\nShortcut / Clever Hans, XAI" style=body
+    }
+    column @s3 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=24 {
+      text @n3 "3" style=h2 color=$primary fill=$step radius=36 w=72 h=72 pad=0 valign=middle
+      text @t3 "**Schwerpunkt**\nUrsachen: Testbeds, Labeln, Datensatzfehler" style=body
+    }
+    column @s4 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=24 {
+      text @n4 "4" style=h2 color=$primary fill=$step radius=36 w=72 h=72 pad=0 valign=middle
+      text @t4 "**Anwendungs-\nbeispiele**\nNachgewiesene Shortcuts in vier IDS-Modellen" style=body
+    }
+    column @s5 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=24 {
+      text @n5 "5" style=h2 color=$primary fill=$step radius=36 w=72 h=72 pad=0 valign=middle
+      text @t5 "**Zusammenfassung und Ausblick**\nAntwort auf die Leitfrage, offene Fragen" style=body
+    }
+  }
+}
+
+section "Inhalte"
+
+slide @inhalte layout=content {
+  fill @title "Geplante Inhalte"
+  table @plan x=$margin y=$content.y w=$content.w style=table cols="1,2.4,1.6" {
+    row "**Abschnitt**" "**Inhalte**" "**Kernaussage**"
+    row "**Motivation**" "Über 99 % auf CIC-IDS-2017, **Ø F1 0,28** im echten Campus-Netz" "Benchmark-Ergebnisse bilden nicht die Realität ab"
+    row "**Grundlagen**" "Shortcut / Clever Hans\nXAI: Trustee" "Richtige Antwort, falscher Grund"
+    row "**Schwerpunkt**" "Synthetische Testbed-Daten, aufwendiges Labeln, Fehler in CICIDS2017" "Shortcuts entstehen bei der Datenerzeugung"
+    row "**Beispiele**" "**Port Scans**, VPN-Erkennung, Brute Force, Mirai" "XAI macht die Shortcuts sichtbar"
+    row "**Fazit & Ausblick**" "Antwort auf die Leitfrage. Erklärungen selbst prüfen" ""
+  }
+}
+
+section "Literatur"
+
+slide @literatur layout=content {
+  fill @title "Literaturbasis"
+  table @quellen x=$margin y=$content.y w=$content.w style=table cols="1.6,1.5,1" {
+    row "**Quelle**" "**Beitrag**" "**Abschnitt**"
+    row "**Jacobs et al. (2022)** ACM CCS" "**Hauptquelle**" "Motivation, Beispiele"
+    row "**Geirhos et al. (2020)** Nat. Mach. Intell." "Definition Shortcut Learning" "Grundlagen"
+    row "**Lapuschkin et al. (2019)** Nat. Commun." "Clever Hans, XAI zur Aufdeckung" "Grundlagen"
+    row "**Arp et al. (2022)** USENIX Security" "10 Fallstricke von ML in Security" "Schwerpunkt"
+    row "**Engelen et al. (2021)** IEEE SPW" "Fehler im Datensatz CICIDS2017" "Schwerpunkt"
+    row "**Maseno et al. (2026)** JCVHT" "Zuverlässigkeit von SHAP bei IDS" "Ausblick"
+  }
+}
+
+section "Stand"
+
+slide @stand layout=content {
+  fill @title "Stand & offene Punkte"
+  column @inhalt within=content gap=32 {
+    row @karten h=420 gap=$gap {
+      use @erkenntnisse panel title="Erste Erkenntnisse" body="Shortcuts in IDS sind **gut dokumentiert**, vor allem in Benchmark-Datensätzen.\n\nSie gehen meist auf **die Datenerzeugung** zurück, nicht auf das Modell.\n\nEntfernen offensichtlicher Felder reicht nicht: Modelle finden **alternative Shortcuts**."
+      use @fragen panel title="Offene Fragen an die Runde" body="**Tiefe:** Wie viel XAI-Methodik gehört in die Zwischenpräsi, wie viel in die Abschlusspräsi?"
+    }
+    text @naechste "**Nächste Schritte:** Primärquellen der Fallbeispiele lesen, Folien ausarbeiten und proben" style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=40
+  }
+}

@@ -1,0 +1,177 @@
+Network Intrusion Detection System (NIDS)
+Bane Raman Raghunath
+Computer Engineering Department S.S.P.M.’s College of Engineering, Kankavali, India. 416602 rrbane@sspmcoe.ac.in
+Shivsharan Nitin Mahadeo
+Computer Engineering Department S.S.P.M.’s College of Engineering, Kankavali, India. 416602 nmshivsharan@sspmcoe.ac.in
+Abstract
+This paper introduces the Network Intrusion Detection System (NIDS), which uses a suite of data mining techniques to automatically detect attacks against computer networks and systems. This paper focuses on two specific contributions: (i) an unsupervised anomaly detection technique that assigns a score to each network connection that reflects how anomalous the connection is, and (ii) an association pattern analysis based module that summarizes those network connections that are ranked highly anomalous by the anomaly detection module. Experimental results show that our anomaly detection techniques are successful in automatically detecting several intrusions that could not be identified using popular signature-based tools .Furthermore, given the very high volume of connections observed per unit time, association pattern based summarization of novel attacks is quite useful in enabling a security analyst to understand and characterize emerging threats.
+1. Introduction
+The intrusion detection techniques based upon data mining [1, 2] are generally fall into one of two categories: misuse detection and anomaly detection. In misuse detection, each instance in a data set is labeled as ‘normal’ or ‘intrusive’ and a learning algorithm is trained over the labeled data. Research in misuse detection has focused mainly on detecting network intrusions using various classification algorithms [1], association rules [1] and cost sensitive modeling. Unlike signature-based intrusion detection systems, models of misuse are created automatically, and can be more sophisticated and precise than manually created signatures. Anomaly detection algorithms build models of normal behavior and automatically detect any deviation from it. The major benefit of anomaly
+detection algorithms is their ability to potentially detect unforeseen attacks. In addition, they may be able to detect new or unusual, but non-intrusive, network behavior that is of interest to a network manager. A major limitation of anomaly detection systems is a possible high false alarm rate. There are two major categories of anomaly detection techniques, namely supervised and unsupervised. In supervised anomaly detection, given a set of normal data to train on, and given a new set of test data, the goal is to determine whether the test data is ‘normal’ or anomalous. Unlike supervised anomaly detection where the models are built only according to the normal behavior on the network, unsupervised anomaly detection attempts to detect anomalous behavior without using any knowledge about the training data. Unsupervised anomaly detection approaches are based on statistical approaches, clustering , outlier detection schemes [3], state machines, etc. This paper introduces the Network Intrusion Detection System (NIDS), which uses a suite of data mining techniques to automatically detect attacks against computer networks and systems. In this paper we present details of two specific contributions: (i) an unsupervised anomaly detection technique that assigns a score to each network connection that reflects how anomalous the connection is, and (ii) an association pattern analysis based module that summarizes those network connections that are ranked highly anomalous by the anomaly detection module.
+2. NIDS System
+The Network Intrusion Detection System (NIDS) is a data mining based system for detecting network intrusions. Figure 1 illustrates the process of analyzing real network traffic data using the system. Input to NIDS is data collected using data capturing unit. This tool only capture packet header information (i.e., it does not capture message content), and build one way
+First International Conference on Emerging Trends in Engineering and Technology
+978-0-7695-3267-7/08 $25.00 © 2008 IEEE DOI 10.1109/ICETET.2008.252
+1272
+Authorized licensed use limited to: University of Applied Sciences Karlsruhe c/o KIT Library. Downloaded on December 02,2026 at 14:58:05 UTC from IEEE Xplore. Restrictions apply.
+
+
+sessions (flows). Captured data are stored in flat files. The analyst uses NIDS to analyze these in a batch mode. Before data is fed into the anomaly detection module, a data filtering step is performed by the analyst to remove network traffic that the analyst is not interested in analyzing. For example, data filtered may include traffic from trusted sources or unusual/anomalous network behavior that is known to be intrusion free. The first step in NIDS is extracting features that are used in the data mining analysis. Basic features include source and destination IP addresses, source and destination ports, protocol, flags, number of bytes and number of packets. Derived features include timewindow and connection-windows based features. The time-window based features are constructed to capture connections with similar characteristics in the last T seconds. These features are especially useful in separating sources of high volume connections per unit time from the rest of the traffic such as fast scanning activities. Table 1 summarizes the time-windows based features. The connection –window based features are also derived to capture similar characteristics of connections as time-window based features, but are computed using last N connections originating from distinct sources. Table 2 summarizes the connectionwindow based features.
+Figure 1. NIDS System
+Feature Name
+Feature Description
+countdest
+Number of flows to unique destination IP addresses inside the network in the last T seconds from the same source count-src Number of flows from unique source IP addresses inside the network in the last Tseconds to the same destination count- Number of flows from the source IP
+serv-src to the same destination port in the last T seconds countserv-dest
+Number of flows to the destination IP address using same source port in the last T seconds
+Table 1. Time-Window based features
+Feature Name
+Feature Description
+countdestconn
+Number of flows to unique destination IP addresses inside the network in the last N flows from the same source countsrc-conn
+Number of flows from unique source IP addresses inside the network in the last Nflows to the same destination countserv-srcconn
+Number of flows from the source IP to the same destination port in the last N flows
+countservdestconn
+Number of flows to the destination IP address using same source port in the last N flows
+Table 2. Connection-window based features
+After the feature construction step, the known attack detection module is used to detect network connections that correspond to attacks for which signatures are available, and then to remove them from further analysis. For results reported in this paper, this step is not performed. Next, the data is fed into the NIDS anomaly detection module that uses an outlier detection algorithm to assign an anomaly score to each network connection. A human analyst then has to look at only the most anomalous connections to determine if they are actual attacks or other interesting behavior. NIDS association pattern analysis module summarizes network connections that are ranked highly anomalous by the anomaly detection module. The analyst provides a feedback after analyzing the summaries created and decides whether these summaries are helpful in creating new rules that may be used in the known attack detection module.
+2.1. NIDS Anomaly Detection Module
+NIDS anomaly detection module assigns a degree of being an outlier to each data point, which is called the local outlier factor (LOF) [3]. The outlier factor of a data point is local in the sense that it measures the degree of being an outlier with respect to its neighborhood. For each data example, the density of the neighborhood is first computed. The LOF of a
+Known Attack Detection
+Anomaly Detection
+Anomaly Scores
+Association Pattern Analysis
+Analyst
+2
+3 Feature Extraction
+1
+1. Filtered Data 2. Summary of Anomalies 3. Labels 4. Detected Known Attacks
+4
+1273
+Authorized licensed use limited to: University of Applied Sciences Karlsruhe c/o KIT Library. Downloaded on December 02,2026 at 14:58:05 UTC from IEEE Xplore. Restrictions apply.
+
+
+specific data example represents the average of the ratios of the density of the example and the density of its neighbors. To illustrate the advantages of the LOF approach, consider a simple two-dimensional data set given in Figure 3. It is apparent that the density of cluster C2 is significantly higher than the density of cluster C1. Due to the low density of cluster C1 , for most examples q inside cluster C1 , the distance between the example q and its nearest neighbor is greater than the distance between the example P2 and its nearest neighbor, which is from cluster C2 , and therefore example P2will not be considered as outlier. Hence, the simple nearest neighbor approach based on computing the distances fail in these scenarios. However, the example p1 may be detected as an outlier using the distances to the nearest neighbors. On the other hand, LOF is able to capture both outliers due to the fact that it considers the density around examples. LOF requires the neighborhood around all data points be constructed.
+Figure 3. 2-D Outlier Example
+2.1.1. Density-based local outlier detection.
+For this type of outlier the density of the neighbors of a given instance plays a key role. Furthermore an instance is not explicitly classified as either outlier or non-outlier; instead for each instance a local outlier factor (LOF) is computed which will give an indication of how strongly an instance can be considered an outlier. The following definitions are needed in order to formalize the algorithm to detect density-based local outliers:
+1. k-distance of an instance x. For any positive integer k, the k-distance of an instance x, denoted by k-distance(x), is defined as the distance d(x ,y) between
+x and instance y ∈←D such that:
+(i) for at least k instances y'∈ D − {x}it holds that
+d(x, y') ≤ d(x, y),
+(ii) for at most k-1 instances y'∈ D − {x}it holds
+that d(x, y') < d (x, y).
+2. k-distance neighborhood of an instance x. Given the k-distance of x, the k-distance neighborhood of x contains every instance whose distance from x is not
+greater than the k-distance; i.e. ( ) ( ) =
+N k −dis tan ce x x
+{q ∈ D − {x}: d (x, q) ≤ k − dis tan ce(x)}
+3. reachability distance of an instance x w.r.t. object y. Let k be a positive integer number. The reachability distance of an instance x with respect to the instance y is defied as
+reach − distk (x, y) = max{k − dist(y), d (x, y)}
+4. local reachability density of an instance x. It is given by –
+()
+()
+()
+()
+1
+,−
+∈
+
+
+
+
+
+
+
+
+
+−
+=
+∑
+Nx
+reach dist x o
+lrd x
+Minpts
+oN x
+Minpts
+Minpts
+Minpts
+The lrd is the average reachability distance based on the Minpts-nearest neighbor of the instance x.
+5. local outlier factor of an instance x. The local outlier factor of x is defined as
+()
+()
+()
+( ) ()
+Nx
+lrd x
+lrd o
+LOF x
+Minpts
+o N x Minpts
+Minpts
+Minpts
+Minpts
+∑
+∈
+=
+The density-based local algorithm to detect outliers requires only one parameter, MinPts, which is the number of nearest neighbors used in defining the local neighborhood of the instance. The LOF measures the degree to which an instance x can be considered as an outlier. Finally all the instances are ranked with respect to the maximum LOF value within the specified range. That is, the ranking of an instance x is based on:
+Max{LOFMinPts(x) / MinPtsLB ≤ MinPts ≤ MinPtsUB}
+The LOF algorithm [6] to detect density-based local outliers is shown in figure 4.
+2.2 Summarizing Anomalous Connections using association Rules
+1274
+Authorized licensed use limited to: University of Applied Sciences Karlsruhe c/o KIT Library. Downloaded on December 02,2026 at 14:58:05 UTC from IEEE Xplore. Restrictions apply.
+
+
+In the past decade, mining association rules has been the subject of extensive research in data mining. Techniques for mining association rules were originally developed to analyze sales transaction data, where analysts are interested to know what items are frequently bought together in the same transaction. In general, an association rule is an implication expression of the form X => Y, where X and Y are sets of binary features. An association rule can be used to predict the occurrence of certain features in a record given the presence of other features. For example, the rule {Bread, Butter} => {Milk} indicates that most of the transactions that contain bread and butter also involve the purchase of milk. The sets of items or binary features are known as item sets in association rule terminology Given a set of records, the objective of mining association rules is to extract all rules of the form X =>Y that satisfy a user-specified minimum support and minimum confidence thresholds.
+Figure 4. LOF Algorithm
+Support measures the fraction of transactions that obey the rule while confidence is an estimate of the conditional probability P (Y|X). For example, suppose 10%of all transactions contain bread and butter, and 6 % of the transactions contain bread, butter, and milk. For this example, the support of the rule {Bread,
+Butter} => {Milk} is 6% and its confidence is 6%/10%= 60%. If the minimum support threshold is chosen to be 1% and the minimum confidence threshold is 50%, then this rule would be extracted by the association rule mining algorithm. In this example, the set {Bread, Butter, Milk} is also referred to as a frequent item set. Association patterns, often expressed in the form of frequent item sets or association rules, have been found to be valuable for analyzing network traffic data [1]. These patterns can be used for the following purposes: 1) To construct a summary of anomalous connections detected by the IDS. Often times, the number of anomalous connections flagged by an IDS can be very large, thus requiring analysts to spend a large amount of time interpreting and analyzing each connection that has a high anomaly score. By applying association pattern discovery techniques, analysts can obtain a high-level summary of anomalous connections. For example, scanning activity for a particular service can be summarized by a frequent set: scrIP=X, dstPort=Y If most of the connections in the frequent set are ranked high by the anomaly detection algorithm, then the frequent set may be a candidate signature for addition to a signature-based system. 2) To construct a profile of the normal network traffic behavior in anomaly detection systems . As previously noted, an anomaly detection system requires some information about how the normal network traffic behaves in order to ascertain the anomalous connections. Association patterns can provide the necessary information by identifying sets of features that are commonly found in the normal network traffic data. For example, a Web browsing activity, (almost always on port 80 and uses the TCP protocol with a small number of packets) could generate the following frequent set: protocol=TCP, dstPort =80, NumPackets= 3...6 In addition, association patterns generated at different time frames can be used to study the significant changes in the network traffic at various periods of time 3) Recurrent patterns in normal or anomalous connections can serve as secondary features to be augmented to the original data in order to build better predictive models of the network traffic data.
+2.3. Finding Discriminating Patterns
+Eventually, the goal of mining association patterns is to discover patterns that occur regularly in the normal class or anomaly class, but not both. To do this,
+Input:
+klb and kub the lower and upper bounds of kdistance neighborhoods. D is a set of examples. The number of top outliers Output: lof a vector with local density factors Let kdis-neighbors(D,k) return a matrix that containts the k-distances neighborhoods and their k-distances. Let reachability(KDNeighbors) return the local reachability density of each p in D Begin 1. lof ← NULL 2. for each k in {klb,...,kub} { 3. KDNeighbors ← kdis-neighbors(D,k) 4. lrddata ← reachability(KDNeighbors,k) 5. for each p in KDNeighbors 6. templof[i] ← sum(lrddata[o∈N(p)])/lrddata[i]) / | N(p) | 7. lof ← max{ lof, templof } } 8. return top(lof) End
+Output: lof
+1275
+Authorized licensed use limited to: University of Applied Sciences Karlsruhe c/o KIT Library. Downloaded on December 02,2026 at 14:58:05 UTC from IEEE Xplore. Restrictions apply.
+
+
+we need a measure that can rank the patterns according to their discriminating power. NIDS allows the users to rank the discovered patterns according to various measures, as illustrated below.
+Measures for ordering Patterns
+Ratio= (c1/n1)/(c2/n2)
+Precision p = c1/(c1+c2)
+Recall r = c1/n1 F1 = (2*r*p)/(r+p)
+Consider a set of features X that occurs c1 times in the anomalous class and c2 times in the normal class. Also, let n1 and n2 be the number of anomalous and normal connections in the data set. Assuming that we are only interested in finding profiles of the anomalous class, the ratio (c1/n1) to (c2/n2) would indicate how well the pattern could discern anomalous connections from normal connections. If the proportion of samples in each class is the same, i.e., n1 = n2, then the ratio measure is a monotone function of precision. Ratio or precision alone is insufficient because they often characterize only a small number of anomalous connections. In the extreme case, a rare pattern that is observed only once in the anomalous class and does not appear in the normal class will have a maximum value of ratio and precision, and yet, may not be significant. To account for the significance of a pattern, the recall measure can be used as an alternative.
+2.4. Grouping the Discovered Patterns
+Update
+Figure 5. NIDS Association Analysis Module
+As previously noted, NIDS would use the anomaly scores of the connections to determine whether a connection belongs to the normal or attack class. In our experiments, we choose connections that have the top 10% anomaly score to be the anomaly class and the bottom 30% anomaly score to be the normal class.
+Connections with intermediate anomaly scores are ignored. Next, the association pattern generator is applied to each class and the patterns are ranked according to the various measures described above. The extracted patterns can be used to create summaries and profiles for normal and anomalous connections. Once the profile for the attack class is created, a follow-up analysis is often performed to study the nature of the anomalous connections. A typical followup analysis involves connecting via telnet to the suspected computer at the specific port and examining the returned information. Another possibility of analyzing the suspected computer is to start capturing packets on that machine at the particular port and to investigate the contents of the packets.
+3. Attack Summaries on Network Data
+In the following, we present several association patterns found by the NIDS summarization module
+Example 1 srcIP=IP1, dstPort=80, Protocol=TCP, Flag=SYN, NumPackets=3,NumBytes=120. . . 180 (c1=256, c2=1)
+srcIP=IP1, dstIP=IP2, dstPort=80, Protocol=TCP, Flag=SYN, NumPackets=3, NumBytes=120. . . 180 (c1=177, c2=0) The first rule indicates that the source of the anomalous connections originates from IP1, the destination port is 80, the protocol used is TCP with tcpflags set to SYN, the number of packets is 3, and the total number of bytes is between 120 and 180. Furthermore, this pattern is observed 256 times (c1 = 256) among the anomalous connections and only once (c2=1) in the normal connections. Therefore, it has a high ratio and precision, which is why it is ranked among the top few patterns found by the system. At first glance, the first rule indicates a Web scan since it appears mostly in the anomaly class with a fixed source IP address but not with a fixed destination IP address. However, the second rule suggests that an attack was later launched to one of the specific machines since the pattern originates from the same source IP address but has a specific destination IP address and covers only anomalous connections. Further analysis confirms that a scan has been performed from the source IP address IP1, followed by an attack on a specific machine that was previously identified by the attacker to be vulnerable.
+Example 2 dstIP= IP3, dstPort=8888, Protocol=TCP (c1=369, c2=0)
+NIDS Anomaly Detection Module
+Anomaly
+Normal
+Knowledge Base
+Discriminating Association Pattern Generator
+R001:TCP,DstPort=1863-> Anomaly ... ...... R100:TCP,DstPort=1863-> Normal
+• Build normal profile • Study changes in normal behavior • Create summary for anomalies • Understand nature of anomalies
+1276
+Authorized licensed use limited to: University of Applied Sciences Karlsruhe c/o KIT Library. Downloaded on December 02,2026 at 14:58:05 UTC from IEEE Xplore. Restrictions apply.
+
+
+dstIP= IP3, dstPort=8888, Protocol=TCP, Flag=SYN (c1=291, c2=0) This pattern indicates a high number of anomalous TCP connections on port 8888 to a specific machine.
+Example 3 srcIP=IP4, dstPort=27374, Protocol=TCP, Flag=SYN, NumPackets=4,NumBytes=189200 (c1=582, c2=2) srcIP=IP4, dstPort=12345, NumPackets=4, NumBytes=189200 (c1=580, c2=3) srcIP= IP5, dstPort=27374, Protocol=TCP, Flag=SYN, NumPackets=3, Num-Bytes=144 (c1=694, c2=3) The patterns above indicate a number of scans on port 27374 (which is a signature for the SubSeven worm) and on port 12345 (which is a signature for the NetBus worm).
+4. Conclusion
+The overall objective of the NIDS is to develop online data mining algorithms and tools for detecting attacks and threats against computer systems and it giving satisfactory results compared to standard signature based tools. Improvement is necessary because of following challenges. First, data generated from network traffic monitoring tends to have very high volume, dimensionality and heterogeneity, and there is a need for high performance data mining algorithms that will scale to very large network traffic data sets. Second, network data is temporal (streaming) in nature, and development of algorithms for mining data streams is necessary for building real-time intrusion detection system. Third, cyber attacks may be launched from several different locations and targeted to many different destinations, thus creating a need to analyze network data from several network
+locations in order to detect these distributed attacks. Therefore development of a cooperative and distributed intrusion detection system for correlating suspicious events among multiple participating network sites to detect coordinated attacks will be one of the key components.
+5. References
+[1] Daniel Barbara, Ningning Wu and Sushil Jajodia Detecting novel network intrusion using bayes estimators. In Proceedings of First SIAM Conference on data mining Chicago, 2001.
+[2] Eric Bloedorn, Alan D. Christiansen, William Hill, Clement Skorupka, Lisa M. Talbot, and Jonathan Tivel. Data mining for network intrusion detection: How to get started. Technical report, The MITRE Corporation, 2001.
+[3] Markus Breunig, Hans-Peter Kriegel, Raymond T. Ng, and J ̈org Sander. Lof: Identifying densitybased local outliers. In Proceedings of the ACM SIGMOD Conference, Dallas, TX, 2000.
+[4] Sridhar Ramaswamy, Rajeev Rastogi, and Kyuseok Shim. Efficient algorithms for mining outliers from large data sets. In Proceedings of the ACM SIGMOD Conference, pages 427–438, Dallas, TX, 2000.
+[5] Aleksander Lazarevic, Levent Ert ̈oz, Aysel Ozgur, Vipin Kumar, and Jaideep Srivastava. A comparative study of anomaly detection schemes in network intrusion detection. In Proceedings of Third SIAM International Conference on Data Mining, San Francisco, 2003.
+[6] Elio Lozano, Edgar Acu ̃na. Parallel algorithms for distance-based and density-based outliers, Data Mining, Fifth IEEE International Conference on Publication Date: 27-30 Nov. 2005.
+1277
+Authorized licensed use limited to: University of Applied Sciences Karlsruhe c/o KIT Library. Downloaded on December 02,2026 at 14:58:05 UTC from IEEE Xplore. Restrictions apply.

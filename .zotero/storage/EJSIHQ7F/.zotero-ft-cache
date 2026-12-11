@@ -1,0 +1,842 @@
+Skip to main content
+Skip to article
+Brought to you by:Access to subscribed content via University of Applied Sciences Karlsruhe c/o KIT Library
+Reading Assistant
+Pattern Recognition
+Date: May 2020
+Research article
+Open access
+Under a Creative Commons license
+Get rights and content
+Towards explaining anomalies: A deep Taylor decomposition of one-class models
+Jacob Kauffmann a
+, Klaus-Robert Müller a b c
+, Grégoire Montavon a
+Show more
+View PDF
+Download full issue
+Highlights
+•
+We enhance the prediction of anomalies (as given by a kernel one-class SVM) by explaining them in terms of input features.
+•
+The method is based on a reformulation of the one-class SVM as a neural network, the structure of which is better suited to the task of explanation.
+•
+Explanations are obtained via a deep Taylor decomposition, which propagates the prediction backward in the neural network towards the input features.
+•
+Application of our method to image data highlights pixel-level anomalies that can be missed by a simple visual inspection.
+Abstract
+Detecting anomalies in the data is a common machine learning task, with numerous applications in the sciences and industry. In practice, it is not always sufficient to reach high detection accuracy, one would also like to be able to understand why a given data point has been predicted to be anomalous. We propose a principled approach for one-class SVMs (OC-SVM), that draws on the novel insight that these models can be rewritten as distance/pooling neural networks. This ‘neuralization’ step lets us apply deep Taylor decomposition (DTD), a methodology that leverages the model structure in order to quickly and reliably explain decisions in terms of input features. The proposed method (called ‘OC-DTD’) is applicable to a number of common distance-based kernel functions, and it outperforms baselines such as sensitivity analysis, distance to nearest neighbor, or edge detection.
+Keywords
+Outlier detection; Explainable machine learning; Deep Taylor decomposition; Kernel machines; Unsupervised learning
+Previous article
+Next article
+1. Introduction
+Anomaly detection, or outlier detection, is a well-studied and well-formalized machine learning problem with numerous practical applications. One such application is intrusion detection in computer systems [11], [14], where data points are e.g. messages transmitted over a network. Messages predicted as outliers are considered likely to carry a threat. The ability to detect outliers is also important in scientific applications, where points detected as such are intrinsically more interesting than inliers, and should therefore be given more attention [22], [45]. A number of machine learning techniques have been successfully developed for outlier detection [32], [33], [39], [44].
+In practice, it is not only important to be able to detect outliers accurately, one also needs to understand why a machine learning model has reached a certain decision. An interpretable explanatory feedback can help the human to verify the decision making and potentially improve the model. Explaining machine learning decisions is especially important in applications where a potentially flawed ML model could have severe consequences in the real-world [6], [9], [18], or when aiming to extract novel scientific insight from a successfully trained ML model [1], [15], [19], [34], [36]. In the context of supervised learning, numerous methods for explanation have been proposed [3], [4], [20], [25], [29], [37]. While some of them may be technically applicable (or extensible) beyond supervised learning, e.g. to anomaly detection, aspects of the anomaly explanation problem must be addressed specifically, in particular, how to quantify inlierness/outlierness, and what is the underlying structure of anomaly prediction.
+We contribute by addressing these multiple facets of explaining anomalies, and we propose a practical solution for one-class SVMs (OC-SVM). In particular, we introduce a fairly general characterization of inlierness and outlierness in Euclidean space, and find that outlierness nonlinearly relates to the model’s output. Furthermore, we find that inlierness/outlierness predictions can be rewritten as multilayer neural networks composed of radial basis functions and pooling layers. These ‘neuralized’ predictions can be subsequently explained by applying ‘Deep Taylor Decomposition’ [28] a method that leverages the neural network structure to quickly and systematically propagate the prediction to the input features.
+The overall procedure which we call ‘OC-DTD’ is illustrated in Fig. 1. It applies to a number of common distance-based kernel functions (Gaussian, Laplacian, t-Student) and requires neither re-training nor access to the training data. The proposed method could potentially be adapted to other distance-based outlier models, e.g. [5], [8], [16], [17], [30].
+Download: Download high-res image (568KB)
+Download: Download full-size image
+
+Fig. 1. Illustration of the proposed OC-DTD method for outlier explanation. We are given a one-class SVM that separates outliers from inliers. Predicted outlierness is first ‘neuralized’ in order to provide a structure for explanation. The neural network prediction for outlierness is then subject to a ‘deep Taylor decomposition’ which propagates the prediction backward in the network. The outcome is an attribution of the prediction on input features (visualized as a heatmap) indicating pixels that have contributed the most to outlierness.
+
+Our experiments show that OC-DTD is able to identify meaningful input features responsible for outlierness, and does so in a way that outperforms baseline explanation techniques such as sensitivity analysis, difference to nearest neighbor, or edge detection.
+Related work
+Various methods have been proposed to explain machine learning decisions. Some methods explain by sampling or extracting the gradient near the analyzed data [29], [37]. Other methods leverage the neural network structure of the model and explain by running a backward propagation pass in the network [3], [43]. Further methods readily embed explanation structures into the model before training [9], [46].
+Some studies have focused on the problem of explaining outliers: Liu et al. [24] use the decision of a complex outlier detection model to train a set of simple detectors that separate outliers linearly from clusters of nearby training patterns. Subsequently, the linear weights are used to explain the outlier. Micenková et al. [26] remove features from detected outliers and return a subset of features that maximizes separability of the outlier from the surrounding training patterns. These two methods rely however on (1) the existence of a hypothetical outlier class that is approximated by sampling in the vicinity of the outliers and (2) access to the training data in the explanation stage. Schwenk and Bach [35] applied structured OC-SVMs to detect anomalies in MediaCloud applications, and proposed a technique to decompose predictions in terms of input variables for sum-decomposable kernels.
+In this work we propose a general framework based on the novel concept of ‘neuralization’ which we combine with deep Taylor decomposition [28] in order to explain the predictions of a broad class of kernel one-class SVMs.
+2. Quantifying inlierness and outlierness
+In one-class learning, we are trying to separate patterns that are generated by one common distribution from the rest of the input domain. Schölkopf et al. [33] proposed the one-class SVM as an algorithm that learns the tails of a high-dimensional distribution, which is sufficient for the separation task. Technically, it projects the data 𝒙1,⋯,𝒙𝑁∈ℝ𝑑
+ in some feature space via a function Φ induced by some radial basis kernel function 𝕜,
+ and then learns a maximally separating hyperplane between the data and the origin. The optimization procedure results in a set of support vectors 𝐮1,…,𝐮𝑚∈ℝ𝑑
+ with m ≤ N together with positive coefficients 𝛼1,…,𝛼𝑚
+ summing to 1 and a decision function:
+(1)
+𝑔⁡(𝒙)⁢=∑𝑚
+𝑗=1𝛼𝑗⁢𝕜(∥𝒙−𝐮𝑗⁢∥).
+The function value is large for data points that are typical and small for anomalous data points. Other models such as Parzen window estimators or isotropic Gaussian mixture models can also be rewritten as such a one-class model.
+To explain anomalies, a prerequisite is however to identify the quantity we would like to explain. In problems such as classification and regression, the output of the model can be readily interpreted, e.g. as the probability of membership to a given class, or as the expected value of the target variable respectively. When using a OC-SVM, such interpretation is not obvious: The discriminant function g(x) does provide an ordering from the most to the least anomalous point (cf. [16]), however, it only answers which of two data points is most anomalous, and not the absolute level of anomaly of a given data point. Hence, we adopt an ‘axiomatic approach’, where we first give a set of necessary conditions for inlierness and outlierness, and then identify possible transformations of the function g(x) that fulfill them.
+
+Definition 1
+
+A measure of inlierness 𝕚:ℝ𝑑→ℝ
+ must fulfill the following two conditions:
+1.
+It is bounded by zero and some positive number u, i.e. ∀𝒙:0≤𝕚⁡(𝒙)≤𝑢
+.
+2.
+It converges asymptotically to zero, i.e. ∀𝒙≠0:lim
+𝑡→∞⁡𝕚⁡(𝑡⁢𝒙)=0
+.
+The upper-bound can be interpreted as the fact that a data point cannot be more inlier than the most prototypical example within the input distribution. The Gaussian mixture model, which is sometimes used for inlier/outlier detection (e.g. [38]), associates to each input point a score representing the likelihood of that point being generated from the modeled distribution. It is bounded between 0 and some constant, and converges to 0 when moving away from the data, thus fulfilling our definition of inlierness. Similarly, the discriminant function g(x) of the OC-SVM is upper-bounded by the kernel bound, and converges to zero as we move away from the data. Thus, we can simply use
+(2)
+𝕚⁡(𝒙)=𝑔⁡(𝒙)
+as a measure of inlierness. We now consider the case of outlierness and give the following characterization of an outlier function:
+
+Definition 2
+
+A measure of outlierness 𝑜:ℝ𝑑→ℝ
+ must fulfill the following two conditions:
+1.
+It is lower bounded by zero, i.e. ∀x: 0 ≤ o(x),
+2.
+It converges asymptotically with some predefined norm, i.e. ∀𝒙≠0:lim
+𝑡→∞⁡𝑜⁡(𝑡⁢𝒙)/∥𝑡⁢𝒙∥𝑞=𝑐,
+ for some q > 0 and some c > 0.
+This predefined norm corresponds to the natural metric of the input domain, and is typically assumed to be an ℓ2-norm in order to reflect the Euclidean geometry. Examples of functions that satisfy Definition 2 are the distance to the mean, or the negative log-likelihood (NLL) under an isotropic normal probability distribution. These functions are typically used in machine learning for measuring error. As a counterexample, the NLL of a general Gaussian distribution 𝓝⁡(𝝁,Σ)
+ learned from the data does not satisfy Definition 2: The latter is indeed not suitable for measuring outlierness, as the covariance Σ overrides the natural metric of the input space on which the outlier decision should be based.
+The quantity g(x) is also clearly not a measure of outlierness: It asymptotes to 0 as x moves away from the data, which does not capture the fact that the degree of outlierness continues to increase. For a fairly broad class of kernels, however, measures of outlierness can be obtained by nonlinearly transforming g(x). The first class of kernels that we consider are t-Student kernels 𝕜(∥𝒙−𝒙′⁢∥)=(𝑎+∥𝒙−⁢𝒙′⁢∥𝑞)−1,
+ where a > 0 and 𝑞∈{1,2,…}
+. When the norm is scaled by a bandwidth, the kernel is also referred to as Cauchy kernel. A possible measure of outlierness is given by:
+(3)
+𝑜⁡(𝒙)=𝑚·𝑔⁡(𝒙)−1.
+The second class of kernels we consider are exponential kernels 𝕜(∥𝒙−𝒙′⁢∥)=exp(−∥𝒙−⁢𝒙′⁢∥𝑞/(𝑞·𝜎𝑞)),
+ where σ > 0 and 𝑞∈{1,2,⋯}
+. For 𝑞=1
+ the kernel is called Laplacian, and for 𝑞=2
+ Gaussian. A simple measure of outlierness is in this case:
+(4)
+𝑜⁡(𝒙)=−log⁡(𝑔⁡(𝒙)).
+A proof for the agreement of these outlier scores with Definition 2 can be found in Supplementary Note A.
+3. Neuralizing one-class SVMs
+Our goal is to explain inlierness and outlierness given by the functions 𝕚⁡(𝒙)
+ and o(x) in terms of input variables. In the context of deep neural networks, explanation methods have successfully exploited the structure of the neural network to quickly and stably produce explanations [3]. A priori, our one-class model does not have such neural network structure. Thus, a first step will be to convert the quantities to explain to neural networks. We refer to this process as ‘neuralization’.
+A two-layer neural network that computes inlierness is trivially obtained by dissociating the sum from the summands of Eq. (1):
+The first layer computes the weighted similarities to the support vectors as measured by the kernel. The second layer performs a summing operation. Because the result of the sum is typically dominated by the largest terms, it can be interpreted as a soft max-pooling, that identifies whether the input is similar to at least one support vector.
+To obtain a neural network structure for outlierness, one needs to consider the two classes of kernels separately. For the t-Student kernel, the measure of outlierness o(x) can be implemented by the two-layer neural network:
+The first layer is a mapping to the effective distances hj from each support vector. By effective distance, we mean the distance as perceived by the data point x, i.e. modulated by the support vector coefficients αj. The second layer computes the harmonic mean H which can be interpreted as a soft min-pooling. It verifies that the data point is distant from all support vectors. The neural network is illustrated in Fig. 2.
+Download: Download high-res image (140KB)
+Download: Download full-size image
+
+Fig. 2. Neuralized OC-SVM for computing outlierness (for inlierness and the sequential extension of outlierness, see Supplementary Note C).
+
+For the exponential kernels, of which the Laplacian and Gaussian kernels are special cases, the function o(x) can be mapped to the two-layer neural network:
+The network is structurally very similar to the t-Student case above, except that the soft min-pooling is this time implemented by a log-sum-exp (LSE) computation. Equivalence between one-class SVMs and the proposed neural networks is shown in Supplementary Note B.
+When applied to sequential data such as images or text, one-class models based on RBF kernels become affected by the curse of dimensionality. Consequently, these models are often applied to small segments or patches k of the input [13], [23]. Inlier/outlier scores (fk)k for all segments can then be pooled to compute a global score f for the sequence:
+The pooling function 𝓟
+ is chosen such that it satisfies the definitions of Section 2. For example, a simple sum-pooling can be used when predicting outlierness. The neural network architecture for the sequential outlier model is also visualized in Supplementary Note C.
+4. Explaining neural network predictions
+Consider a given input example that our one-class SVM has predicted to be an inlier or an outlier. We study the problem of identifying which input features are most relevant for explaining the prediction. While this task is difficult for general nonlinear prediction functions, the preliminary “neuralization” step we have taken in Section 3 will make this process considerably easier. In particular, the problem of explanation will be decomposed into a large number of simple explanation tasks performed at each neuron. In other words, our “neuralized” one-class SVMs will serve as a backbone to guide the explanation process.
+An explanation technique that leverages the neural network structure and was able to successfully explain complex models such as deep convolutional neural networks is layer-wise relevance propagation (LRP) [3]. LRP explains by taking the prediction as given by some output neuron and propagating it backwards in the neural network by means of purposely designed propagation rules. The procedure identifies relevant neurons at every layer and terminates once the input layer has been reached.
+An important challenge for such explanation procedure is to make sure propagation rules perform meaningful redistribution to neurons in the layer below. This holds especially for novel architectures such as the proposed neuralized one-class SVMs, where intuition on how to set these propagation rules may be lacking.
+4.1. Deep Taylor decomposition
+Deep Taylor decomposition (DTD) [28] provides a principled framework to design LRP propagation rules in general neural network architectures. It performs for each neuron in the network a Taylor expansion of the quantity to be propagated. The linear terms of that expansion serve to determine how much relevance should be redistributed to each neuron in the lower layer.
+Let Rk be the relevance attributed to a certain neuron k at a given layer. Let 𝒉=(ℎ𝑗)𝑗
+ denote neuron activations in the layer below. Deep Taylor decomposition views Rk as a function of h and seeks to perform at some root point 
+̃
+𝒉
+ the Taylor expansion:
+𝑅𝑘⁡(𝒉)=𝑅𝑘⁡(
+̃
+𝒉
+)+∑𝑗[𝛻𝑅𝑘⁡(
+̃
+𝒉
+)]𝑗·(ℎ𝑗−
+̃
+ℎ
+𝑗)+⋯
+The linear term [𝛻𝑅𝑘⁡(
+̃
+𝒉
+)]𝑗·(ℎ𝑗−
+̃
+ℎ
+𝑗)
+ defines the share of Rk that should be redistributed to neuron j in the lower layer. The function Rk(h) is however complex to analyze, especially after a few steps of propagation. A key aspect of DTD is thus to replace Rk by a “relevance model” 
+̂
+𝑅
+𝑘
+ that uses only local information in the graph and that satisfies 
+̂
+𝑅
+𝑘⁡(𝒉)≈𝑅𝑘⁡(𝒉)
+ at the current activations h and in its vicinity [28].
+4.2. Propagation in pooling layers
+Each model derived in Section 3 is characterized by the presence of a top-level pooling layer. Setting the top-layer relevance R to the predicted quantity, we get one of the following functions:
+𝑅⁡(𝒉)	=∑𝑚
+𝑗=1ℎ𝑗	(sum-pooling)
+𝑅⁡(𝒉)	=H⁡((ℎ𝑗)𝑗)	(harmonicpooling)
+𝑅⁡(𝒉)	=−LSE⁡(−(ℎ𝑗)𝑗)	(log-sum-exppooling)
+Here, the functions are simple enough so that they can be analyzed directly, without having to build a relevance model. The next step is to compute linear terms 𝑅𝑗=[𝛻𝑅⁡(
+̃
+𝒉
+)]𝑗·(ℎ𝑗−
+̃
+ℎ
+𝑗)
+ representing the share received by each lower-layer neuron. In the following, we explore for each relevance function how to choose the root point 
+̃
+𝒉
+ and what redistribution rule we obtain as a result.
+Sum-pooling. The sum-pooling was already treated in [28]: The sum-pooling function is linear and can therefore be represented exactly by a first-order Taylor expansion. When applied to positive activations, the only admissible root point is 
+̃
+𝒉
+=0
+. Choosing this root point, linear terms of the Taylor expansion are trivially given by:
+𝑅𝑗=ℎ𝑗
+In the same way as the sum can be interpreted as a soft max-pooling, this operation can be interpreted as a ‘max-take-most’ redistribution.
+Harmonic pooling. Although the harmonic pooling function is nonlinear, we observe that it is still linear on the segment {t · h∣0 < t ≤ 1}. We then choose the root point 
+̃
+𝒉
+=lim𝑡→0⁡𝑡·𝒉
+ and perform a first order Taylor expansion at that point. Linear terms of the Taylor expansion are given by:
+(5)
+𝑅𝑗=
+ℎ−1
+𝑗
+∑𝑗′ℎ−1
+𝑗′
+·𝑅
+The redistribution is proportional to inverse activations, and can therefore be interpreted as a ‘min-take-most’ redistribution strategy.
+Log-sum-exp pooling. Observing that the log-sum-exp pooling function is nonlinear, but linear on the line {𝒉−𝑡∣𝑡∈ℝ},
+ we choose the root point 
+̃
+𝒉
+=𝒉−𝑜,
+ i.e. we subtract the output of the model to each dimension of the vector of activations. Linear terms of the Taylor expansion are this time given by:
+(6)
+𝑅𝑗=
+exp⁡(−ℎ𝑗)
+∑𝑗′exp⁡(−ℎ𝑗′)
+·𝑅
+This propagation rule has a similar “min-take-most” interpretation as for the harmonic pooling case.
+4.3. Propagation in RBF layers
+The next step considers the function Rj(x) and asks whether a Taylor expansion can be performed again in order to extract a propagation rule from the current layer to the input features. However, the function Rj(x) is generally too complex to analyze directly. Hence, we will seek a relevance model 
+̂
+𝑅
+𝑗⁡(𝒙)
+ that accurately matches Rj(x) locally, and that only depends on local quantities (e.g. the corresponding neuron activation).
+
+Proposition 1
+
+Relevance scores obtained in Equation (5) can be rewritten as 𝑅𝑗=𝐴𝑗ℎ𝑗+𝐵𝑗
+ with
+𝐴𝑗=
+1
+𝑚
+·H⁡((
+ℎ𝑗′
+ℎ𝑗
+)𝑗′)2,𝐵𝑗=0,
+and those of Equation (6) can be rewritten similarly with
+𝐴𝑗=
+exp⁡(−ℎ𝑗)
+∑𝑗′exp⁡(−ℎ𝑗′)
+,𝐵𝑗=−𝐴𝑗·LSE⁡(−(ℎ𝑗′−ℎ𝑗)𝑗′).
+In both cases, the variables Aj and Bj converge to some constant value when support vector j strongly dominates the min-pooling.
+See Supplementary Note D for a proof. As an illustration, Fig. 3 shows on a simple one-dimensional Gaussian kernel example with two support vectors, that the functions Rj(x) and hj(x) start to coincide in regions of the input domain where uj strongly dominates.
+Download: Download high-res image (79KB)
+Download: Download full-size image
+
+Fig. 3. Left: Outlier model. Right: Support vector relevance Rj and activation hj. The activation predicts the relevance well when uj dominates locally.
+
+Motivated by Proposition 1, we build a relevance model 
+̂
+𝑅
+𝑗
+ that approximates Rj as an affine function of hj where coefficients Aj and Bj are evaluated at the current data point and set constant. Observing that hj is itself also an affine function of kernel scores or power-raised distances, we build relevance models of the type:
+̂
+𝑅
+𝑗⁡(𝒙)	=𝐶𝑗·𝕜(∥𝒙−𝐮𝑗⁢∥)+𝐷𝑗	(kernel)
+
+̂
+𝑅
+𝑗⁡(𝒙)	=𝐶𝑗·∥𝒙−𝐮𝑗∥𝑞+𝐷𝑗	(distance)
+where the parameters Cj and Dj absorb the two successive affine transformations. The relevance models now depend in a simple manner on the input x. We explore redistribution on the input features for the kernel and distance cases.
+Kernel. This case occurs when explaining inlierness. Consider 
+̂
+𝑅
+𝑗⁡(𝐮𝑗),
+ the maximum of the function. Although inlierness is strong at that location, the function looks the same in every direction, and it is therefore impossible to attribute this high score to a specific input direction. Only a more complex analysis involving e.g. pairs of support vectors would be able to provide meaningful directional information. In the proposed framework, an explanation of inlierness will thus be expressed in terms of support vectors (uj)j instead of being further redistributed to input dimensions.
+Distance. This second case occurs when explaining outlierness. Here, 
+̂
+𝑅
+𝑗⁡(𝒙)
+ is an affine function of a power-raised distance function. When 𝑞=1,
+ we observe that the function 
+̂
+𝑅
+𝑗
+ is linear on the segment {𝐮𝑗+𝑡·(𝒙−𝐮𝑗)∣0<𝑡≤1}
+. We note that when Dj < 0 there is a root point 
+̃
+𝒙
+𝑗
+ on this segment, and we can use it as a reference point for the Taylor expansion. For Dj ≥ 0, we choose as a reference point the function’s minimum 
+̃
+𝒙
+𝑗=lim𝑡→0⁡𝐮𝑗+𝑡·(𝒙−𝐮𝑗)
+. A first-order Taylor expansion at the chosen reference point gives the redistribution messages:
+𝑅𝑖←𝑗⁡=[𝛻
+̂
+𝑅
+𝑗⁡(
+̃
+𝒙
+𝑗)]𝑖·(𝑥𝑖−
+̃
+𝑥
+(𝑗)
+𝑖)
+When q ≠ 1, the first-order Taylor expansion used by DTD can be substituted by Integrated Gradients [37], where partial derivatives ∂Rj/∂xi are integrated on the segment [
+̃
+𝒙
+𝑗,𝒙]
+:
+𝑅𝑖←𝑗⁢=∫1
+0[𝛻
+̂
+𝑅
+𝑗⁢(
+̃
+𝒙
+𝑗+𝑡⁢(𝒙−
+̃
+𝒙
+𝑗))]𝑖𝑑𝑡·(𝑥𝑖−
+̃
+𝑥
+(𝑗)
+𝑖)
+The latter can be shown to be equivalent to messages obtained by Taylor expansion when 𝑞=1
+. These messages are furthermore invariant to the choice of q, in particular, the propagation rule is always given by:
+𝑅𝑖=
+𝑚
+∑
+𝑗=1
+(𝑥𝑖−u(𝑗)
+𝑖)2
+∥𝒙−⁢𝐮𝑗∥2
+·(𝑅𝑗−𝐷+
+𝑗)
+where we have sum-pooled messages Ri ← j coming from all support vectors, and where (·)+
+ denotes the positive part. A detailed derivation is given in Supplementary Note E. This last step of propagation can be understood as a directional redistribution in input domain, modulated by the explainable part of the support vector relevance. Here, we observe that ∑𝑑
+𝑖=1𝑅𝑖=𝑅−∑𝑗𝐷+
+𝑗,
+ i.e. a certain fraction of the predicted outlierness cannot be attributed to the input variables.
+The whole process of prediction and explanation is shown in Fig. 4. The data point (e.g. a handwritten digit) is given as input to the neuralized one-class SVM. Outlier scores are then redistributed using deep Taylor decomposition, first on the support vectors, and then propagated further on the input dimensions (e.g. pixels).
+Download: Download high-res image (266KB)
+Download: Download full-size image
+
+Fig. 4. Neural network equivalent of the OC-SVM for representing outlierness, and explanation by backward propagation from the output down to the input features. The explanation is visualized as a heatmap in pixel domain.
+
+5. Implementing OC-DTD
+Propagation equations in Section 4 are useful to interpret the explanation as a layer-wise redistribution process, however, these equations are not the most practical for implementation. We give here a restructuring of the overall OC-DTD computation that makes it implementable in a very compact and generalizable manner.
+Let 𝒅=(∥𝒙−𝐮𝑗⁢∥)𝑗
+ be the vector of distances to the support vectors, 𝒌=(𝕜(∥𝒙−𝐮𝑗⁢∥))𝑗
+ the vector of kernel scores, and 𝜶=(𝛼𝑗)𝑗
+ the parameters of the one-class SVM. For inlierness, we compute
+𝑹=𝜶⊙𝒌,
+and for outlierness,
+𝑹	=	(
+𝜕𝒅
+𝜕𝒙
+)2·[
+𝒅
+𝑞
+⊙
+𝜕𝒉
+𝜕𝒅
+⊙
+𝜕𝑜
+𝜕𝒉
+],(t-Student)
+𝑹	=	(
+𝜕𝒅
+𝜕𝒙
+)2·[min⁡(𝑜,
+𝒅
+𝑞
+⊙
+𝜕𝒉
+𝜕𝒅
+)⊙
+𝜕𝑜
+𝜕𝒉
+].(exponential)
+The squaring operation, the partial derivative ∂h/∂d, and the min operation, all apply element-wise. A proof is given in Supplementary Note F. Details on how to exploit GPU implementations for efficient convolutional ℓ2 distance can be found in the appendix of [40]. Gradient computations can be easily implemented using automatic differentiation, a mechanism available in most neural network frameworks including PyTorch and TensorFlow.
+6. Experiments
+We first test OC-DTD on large images. We consider an outlier model over 7 × 7 image patches to which we apply the sequential extension proposed at the end of Section 3 with 𝑜=∑𝑘𝑜𝑘
+ as a top-level pooling function. We extract patches of the input image itself. From these patches, we build 1000 prototypes with k-means and then train a one-class SVM with a Gaussian kernel (exponential with 𝑞=2
+) and the fraction of outliers 𝜈=0.1
+ on the prototypes. We choose σ in a way that 90% of the total of similarity scores under the kernel are contained in the 10% nearest neighbors. The fraction 𝜈=0.1
+ outliers are then discarded and the OC-SVM is retrained on the inlier patches with a tighter “95% in 5%” ratio for σ and with 𝜈=0.01,
+ essentially yielding a hard-margin OC-SVM on clean data.
+Fig. 5 shows images taken from various datasets. Below each image is the corresponding OC-DTD pixel-wise explanation shown as a heatmap. We observe that heatmaps focus on outlier motives of respective images. They are also able to discard recurring patterns such as parking lines, grid structures, or grass. The third image (from the Describable Textures Dataset [10]) is tampered by rotating part of it by a very small angle. The rotation is hardly visible to the human eye, however the small artefacts that are introduced by the rotation are indeed discovered by OC-DTD, hence revealing the overall modification. The fourth image (taken from the VOC2007 dataset [12]) shows a more complex natural scene. OC-DTD identifies the rider’s hat and the copyright tag as anomalous, while the background is completely discarded. Copyright tags were also identified in previous work as artefacts used by certain classification decisions [21].
+Download: Download high-res image (1MB)
+Download: Download full-size image
+
+Fig. 5. Explanation of outlierness obtained by OC-DTD on large images. Pixels detected as anomalous are shown in red. Recurring patterns (e.g. parking lines, grass) are ignored and outlier elements (e.g. car, coin) are clearly highlighted. (For interpretation of the references to colour in this figure legend, the reader is referred to the web version of this article.)
+
+Fig. 6 analyzes how OC-DTD performs at the pixel-level on the image of a ceiling, with a small defect in some dark area. The explanation is compared to the OC-SVM’s patch-wise outlier scores (ok)k, a Sobel edge detector applied to the image, and an “edge  ×  score” baseline consisting of multiplying the last two baselines. We can observe that OC-DTD detects the anomalous pattern more sharply and is also able to better filter out peripheral grid structures.
+Download: Download high-res image (377KB)
+Download: Download full-size image
+
+Fig. 6. Example of an image containing a small local artefact (zoomed-in), and explanations produced by some edge/score baselines and by OC-DTD. The OC-DTD method is more focused on the outlier pattern than the baselines.
+
+6.1. External validation
+The following experiments validate the ability of OC-DTD to correctly identify patterns of outlierness in the pixel-domain on an artificial problem where we have ground truth information.
+We take the original MNIST test set, and build a modified version of it where a stroke artefact is superposed to each example. The artefact is generated by sampling three points: one on the left edge, one in the center and one on the right edge of the image and with random vertical coordinates. The three points are then connected with a Bézier curve. Examples are given in Fig. 7 (first row).
+Download: Download high-res image (171KB)
+Download: Download full-size image
+
+Fig. 7. Top row: Randomly selected examples from the MNIST test set shown next to their modified version. Bottom rows: pixel-wise outlierness found by OC-DTD and a multivariate normal density model (MVN).
+
+A one-class SVM with a Gaussian kernel is trained on the MNIST training set. Considering the original test set as “inliers” and the modified set as “outliers” gives an area under the ROC curve (AUROC) of 0.952, indicating that the model has fairly well identified the stroke artefact as outlier.
+Explanations for the outlierness of the original and modified test set are then produced with OC-DTD. Fig. 7 (second row) shows the result for a few examples. Explanations uniformly and consistently highlight the artificially added stroke artefact as a source of outlierness. The explanations also highlight the top-right corner of digit 2, where we can clearly see an artefact. We also observe a residual edge effect present in each digit. It can be attributed to small disalignments between the digit and the nearby support vectors, which are then carried by OC-DTD into the explanation.
+We then compare OC-DTD explanations to another type of explanation derived from a multivariate normal density model (MVN), which is not an outlier model in the sense of Definition 2. The negative log-likelihood function implemented by this model is given by NLL⁡(𝒙)=NLL⁡(𝝁)+∑𝑑
+𝑖=1(𝑥𝑖−𝜇𝑖)2/2⁢𝜎2
+𝑖
+ where μ and (σi)i are maximum likelihood mean vector and scale parameters estimated from the data, and where off-diagonal covariances are fixed to zero. After training, we obtain an AUROC of 1.000, indicating that the MVN model of outlierness is very responsive to the stroke artefact (even more than the one-class SVM).
+The MVN prediction can be explained by identifying the summands of the negative log-likelihood as the contribution of input variables, i.e. 𝑅𝑖=(𝑥𝑖−𝜇𝑖)2/2⁢𝜎2
+𝑖
+. Fig. 7 (third row) shows the resulting explanations. Unlike the OC-DTD explanations, the MVN model puts a much stronger emphasis on part of the strokes that are near the border, and ignoring artefactual elements that are closer to the actual digit. The reason for the predominance of stroke artefacts in the MVN explanation is that the learned variance parameters distort the natural metric of the input domain.
+Denoting the original and modified digit as x and x′, our observations can be verified quantitatively by computing the cosine similarity between the artefact pattern 𝒙′−𝒙
+ and its effect on explanation 𝑅⁡(𝒙′)−𝑅⁡(𝒙)
+. Cosine similarity scores are then averaged over the MNIST test set. A score close to 1.0 indicates that the detected artefacts are attributed to the correct pixels. OC-DTD reaches an average cosine similarity of 0.87, largely superior to the MVN, which reaches a cosine similarity of 0.58 only.
+6.2. Internal validation
+In the following experiments, we consider the output of the one-class SVM to be our ground-truth measure of outlierness. The OC-DTD method for explanation will be compared to a number of baseline explanation techniques that we detail in Section 6.2.2.
+We train a one-class SVM on the original MNIST images, and on 30000 randomly selected patches of size 7 × 7 from the CIFAR-10 dataset. Pixels are coded between −1
+ and +1
+. At test time the outlier scores of CIFAR-10 examples are obtained by summing over all patches of an image. For the t-Student kernels, we choose 𝑎=𝑞⁢𝜎𝑞,
+ which mimics the shape of the exponential kernel for small distances, but has heavier tails.
+6.2.1. Pixel-flipping evaluation metric
+For evaluation of explanation quality, we consider the pixel-flipping approach [31] that was proposed in the context of image classifiers. The approach consists of gradually destroying pixels from most to least relevant according to the explanation, and measuring how quickly the prediction score decreases.
+In the context of outlier detection, however, destroying a pixel does not reduce evidence for outlierness and might even create more of it. Thus, the original pixel-flipping method must be adapted to the specific outlier detection problem. Our approach will consist of performing the flipping procedure not in the pixel-space directly, but in some feature space
+Ψ⁡(𝒙)=
+⎡
+⎢ ⎢ ⎢
+⎣
+𝑥1−u(1)
+1	…	𝑥1−u(𝑚)
+1
+⋮	⋱	⋮
+𝑥𝑑−u(1)
+𝑑	…	𝑥𝑑−u(𝑚)
+𝑑
+⎤
+⎥ ⎥ ⎥
+⎦
+.
+containing all component-wise differences to support vectors. The OC-SVM can be rewritten in terms of elements of this feature space as 𝑔⁡(Ψ)=∑𝑗𝛼𝑗⁢𝕜(∥⁢Ψ:,𝑗⁢∥),
+ and similarly the outlier function can be written as o(Ψ).
+In our modified pixel-flipping procedure, each flip corresponds to setting one row of Ψ (the one with most assigned relevance) to zero. This procedure can be interpreted as progressively marginalizing the relevant dimensions. Once dimensionality 0 is reached, the pattern is necessarily an inlier, because no deviation from the support vectors exists anymore. The pixel-flipping procedure is detailed in Algorithm 1.
+Download: Download high-res image (67KB)
+Download: Download full-size image
+
+Algorithm 1. Pixel-flipping procedure.
+
+Pixel-flipping curves are computed for all examples in the test set and then averaged to create a mean pixel-flipping curve.
+6.2.2. Baselines
+We compare OC-DTD to a number of baselines for explanation, that we group in the following categories:
+Distance Decomposition. Our first baseline computes (𝒙−𝐮NN)2
+ the element-wise squared difference to the nearest support vector. This method can be seen as a variant of OC-DTD where the min-take-most redistribution step is substituted by min-take-all. This results in strongly localized explanations, but also causes discontinuity when x transitions from one nearest neighbor to another. A second baseline computes (𝒙−
+̅̅̅̅̅
+𝐮
+)2
+ the squared difference to the average of support vector 
+̅̅̅̅̅
+𝐮
+=
+1
+𝑚
+⁢∑𝑚
+𝑗=1𝐮𝑗
+.
+Gradient-Based. These baselines involve the local evaluation of the gradient: the gradient itself (∇o(x)), the gradient multiplied by the input (∇o(x)⊙x) and sensitivity analysis (∇o(x))2. The last baseline can be interpreted as assigning high relevance to input features whose local perturbation causes a high variation of outlierness. A further extension (cf. [37]) integrates the gradient ∇o on a segment connecting some reference point 
+̃
+𝒙
+ and the data point x. A first variant of integrated gradients chooses 
+̃
+𝒙
+=𝐮NN
+ the nearest support vector, and a second variant chooses 
+̃
+𝒙
+=
+̅̅̅̅̅
+𝐮
+ the mean of the support vectors.
+SHAP. This method (cf. [25]) explains based on a sampling approximation of Shapley values. In our experiments, we use the publicly available kernel SHAP implementation [25]. On MNIST, random pixels (px) or image segments (seg) are flipped towards a randomly chosen k-means centroid (𝑘=50
+) and a weighted linear model is trained on 500 images with 50% pixels/segments set to zero on average. On CIFAR-10, SHAP did not produce competitive results.
+Edge Detection. We consider the output of the Sobel edge detector. For the sequential model used on CIFAR-10, the output of the edge detector is multiplied by patch-wise outlier scores zero-padded to the original image.
+6.2.3. Results
+We consider the problem of explaining OC-SVMs with exponential kernel and 𝑞=2
+ (i.e. Gaussian kernel). Examples of explanations produced by OC-DTD and the baselines are given in Fig. 8. At the exception of few methods such as edge detection or simple gradient, most methods agree on the overall pixels that are responsible for outlierness. A distinctive feature of OC-DTD is that the explanations are denser and distribute outlierness to more pixels than for other methods.
+Download: Download high-res image (489KB)
+Download: Download full-size image
+
+Fig. 8. Explanations produced by OC-DTD and various baselines on the OC-SVM trained on MNIST (top) and the patch-based OC-SVM trained on CIFAR-10 (bottom). A consistent feature of OC-DTD is that heatmaps are denser than the baselines.
+
+Sensitivity analysis is similar to OC-DTD, but a bit sparser. On MNIST, methods based on nearest neighbor uNN produce even sparser explanations: Any pixel that is identical between the data point and the nearest neighbor will necessarily be assigned zero relevance although it may still have contributed to outlierness. Difference to the mean (𝒙−
+̅̅̅̅̅
+𝐮
+)2
+ produces more comprehensive explanations, however, it less capable of modeling anomalies on CIFAR-10, where white and black image patches are systematically overrepresented in the explanation.
+Other baselines are subject to diverse specific limitations. Edge detection cannot highlight anomalous flat surfaces as relevant. Simple gradient (∇o(x)) cannot highlight background pixels as positively relevant, and SHAP shows a tradeoff between spatial resolution and comprehensiveness of the explanation.
+Fig. 9 (top) shows the results of the pixel-flipping experiment for all explanation methods, using the same OC-SVMs as above. A number of methods are competitive, especially on MNIST, thus, the plot below provides a zoomed version of these curves relative to the OC-DTD pixel-flipping curve.
+Download: Download high-res image (613KB)
+Download: Download full-size image
+
+Fig. 9. Top: Pixel-flipping curves of various explanation techniques for the OC-SVM models trained on MNIST and CIFAR-10. The lower the curve, the better the explanations. Bottom: Average rank metric for various choices of kernels. The lower the better.
+
+On MNIST, no method consistently dominates through the whole pixel-flipping procedure. OC-DTD is on average competitive, but it is dominated by nearest neighbor and edge detector methods for few pixel flips, and mean-based methods for a larger number of pixel flips. On CIFAR-10, OC-DTD is consistently better than all baselines. The curiously high performance of the edge  ×  score baseline at 𝑛=676
+ is due to the score zero-padding effect.
+Pixel-flipping results are summarized in Fig. 9 (bottom) by ranking the methods according to their score at each stage of the pixel-flipping procedure, and taking the average rank over the different stages. We can observe that OC-DTD ranks lower than the baselines on the two datasets and for all choices of kernel.
+To determine whether our proposed OC-DTD method is better for all data points or only on average, we plot in Fig. 10 (left) pixel-flipping AUC scores1 of OC-DTD versus some competitive baselines, for individual data points. We observe that OC-DTD performs consistently better than sensitivity analysis and dominates all methods in presence of mild anomalies (AUC low). The baseline (𝒙−
+̅̅̅̅̅
+𝐮
+)2
+ performs better on MNIST for strong anomalies (AUC large), however, we note that this is also where the pixel-flipping metric is the least reliable due to the difficulty of performing meaningful digit reconstruction.
+Download: Download high-res image (632KB)
+Download: Download full-size image
+
+Fig. 10. Top left: Scatter plot comparing pixel-flipping AUC performance of OC-DTD and a baseline method on a single example basis on CIFAR-10. Top right: Heatmaps for cases where OC-DTD performed best or worst compared to sensitivity analysis. AUC values are given at the bottom left of every heatmap. Bottom left to right: (𝒙−𝐮NN)2
+ baseline on CIFAR-10, sensitivity analysis on MNIST, (𝒙−
+̅̅̅̅̅
+𝐮
+)2
+ baseline on MNIST.
+
+To get further insight on when this difference of performance is the strongest or weakest, we highlight a few extremal examples in the scatter plots, and visualize their explanations. We observe that when CIFAR-10 images consist of well-identifiable objects (e.g. a plane on some uniform background), sensitivity analysis performs equally well or even better than OC-DTD. Sensitivity analysis performs however poorly on images that have a more complex structure. This lower performance of sensitivity analysis can be traced down to the propagation of signed gradients, where gradients of adjacent patches risk to be canceled.
+6.3. Intrusion detection
+One-class SVM has been applied to network intrusion detection and malware detection [14], [41]. Having interpretable model outputs can help to identify the intent or the method of an attack. We take up this idea in a simpler setting where no domain knowledge is necessary and where it is arguably possible to detect outlierness on a symbolic level, where it can be related to an attack. In particular, we train a OC-SVM on the personal attacks corpus from the Detox dataset [42]. In this dataset, documents are labeled by up to ten annotators as either 0 (neutral) or 1 (personal attack).
+A dictionary is constructed from stemmed terms that appear in at least five documents and binary features are extracted as a vectorial representation of documents. No stop words are removed and no document frequencies are used for feature extraction. The model is trained on neutral examples (those with label mean 0). We use a Gaussian kernel and set 𝜈=0.3
+. Parameter σ is set to 10, which is a soft assumption of an expected difference in 10 terms for similar documents.
+Fig. 11 shows the explanation for two sample messages, where relevant words are highlighted [2]. As one would expect, terms associated to a personal attack are identified as relevant. Note that some words such as ‘fantastic’ and ‘authentic’ are highlighted, not because they represent an attack, but simply because the are less frequently used in standard text. Conversely, common terms have no or low relevance in the document. Due to the RBF property, relevance will also be assigned to terms that do not appear in a document. These terms can be interpreted as being typical and their absence is therefore considered anomalous.
+Download: Download high-res image (345KB)
+Download: Download full-size image
+
+Fig. 11. Word-level relevance assignment of OC-DTD for two sample message from the Detox dataset (the second message is truncated). Red color indicates high relevance scores.
+
+7. Conclusion
+In this paper, we have addressed the question of explaining anomalies, by proposing a deep Taylor decomposition of the one-class SVM. The method is applicable to a number of commonly used kernels, and produces explanations in terms of support vectors or input variables. Our empirical analysis has demonstrated that the proposed method is able to reliably explain a wide range of outliers, and that these explanations are more robust than those obtained by methods such as sensitivity analysis or nearest neighbor.
+A crucial aspect of our explanation method is the construction of ‘neuralized’ versions of the one-class SVM, that serve as a backbone to guide the process of explanation. These neural networks have in turn highlighted the asymmetry between the problem of inlier and outlier detection, where the first one can be modeled as a max-pooling over similarities, and where the latter is better modeled as a min-pooling over distances.
+These neural networks may also be useful beyond the task of explanation, for example, to analyze layer after layer [7], [27] the forming of outlierness. Furthermore, the novel insight on the structure of the outlier detection problem could inspire in the future the design of deeper and more structured outlier detection models.
+Declaration of Competing Interest
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+Acknowledgments
+This research was supported by the Institute for Information & Communications Technology Planning & Evaluation (IITP) grant funded by the Korea government (No. 2017-0-00451, No. 2017-0-01779); the Deutsche Forschungsgemeinschaft (DFG) [grant MU 987/17-1]; the German Ministry for Education and Research as Berlin Big Data Center (BBDC) [01IS14013A] and Berlin Center for Machine Learning (BZML) [01IS18037A]. We are grateful to Guido Schwenk for the valuable discussion.
+Supplementary materials
+Download: Download Acrobat PDF file (405KB)
+
+Supplementary Data S1. Supplementary Raw Research Data. This is open data under the CC BY license http://creativecommons.org/licenses/by/4.0/
+
+References
+[1]
+B. Alipanahi, A. Delong, M.T. Weirauch, B.J. Frey
+Predicting the sequence specificities of DNA- and RNA-binding proteins by deep learning
+Nat. Biotechnol., 33 (8) (2015), pp. 831-838
+CrossrefView in ScopusGoogle Scholar
+[2]
+L. Arras, F. Horn, G. Montavon, K.-R. Müller, W. Samek
+“What is relevant in a text document?”: an interpretable machine learning approach
+PLoS ONE, 12 (8) (2017), pp. 1-23
+CrossrefView in ScopusGoogle Scholar
+[3]
+S. Bach, A. Binder, G. Montavon, F. Klauschen, K.-R. Müller, W. Samek
+On pixel-wise explanations for non-linear classifier decisions by layer-wise relevance propagation
+PLoS ONE, 10 (7) (2015), pp. 1-46
+CrossrefGoogle Scholar
+[4]
+D. Baehrens, T. Schroeter, S. Harmeling, M. Kawanabe, K. Hansen, K.-R. Müller
+How to explain individual classification decisions
+J. Mach. Learn. Res., 11 (2010), pp. 1803-1831
+View in ScopusGoogle Scholar
+[5]
+C.M. Bishop
+Novelty detection and neural network validation
+IEE Proc.-Vis. Image Signal Process., 141 (4) (1994), pp. 217-222
+View in ScopusGoogle Scholar
+[6]
+M. Bojarski, A. Choromanska, K. Choromanski, B. Firner, L.J. Ackel, U. Muller, P. Yeres, K. Zieba
+VisualBackProp: efficient visualization of CNNs for autonomous driving
+IEEE International Conference on Robotics and Automation (2018), pp. 1-8
+Google Scholar
+[7]
+M.L. Braun, J.M. Buhmann, K.-R. Müller
+On relevant dimensions in kernel feature spaces
+J. Mach. Learn. Res., 9 (2008), pp. 1875-1908
+View in ScopusGoogle Scholar
+[8]
+M.M. Breunig, H. Kriegel, R.T. Ng, J. Sander
+LOF: identifying density-based local outliers
+ACM SIGMOD International Conference on Management of Data (2000), pp. 93-104
+View in ScopusGoogle Scholar
+[9]
+R. Caruana, Y. Lou, J. Gehrke, P. Koch, M. Sturm, N. Elhadad
+Intelligible models for healthcare: predicting pneumonia risk and hospital 30-day readmission
+International Conference on Knowledge Discovery and Data Mining (2015), pp. 1721-1730
+CrossrefView in ScopusGoogle Scholar
+[10]
+M. Cimpoi, S. Maji, I. Kokkinos, S. Mohamed, A. Vedaldi
+Describing textures in the wild
+Conference on Computer Vision and Pattern Recognition (2014), pp. 3606-3613
+View in ScopusGoogle Scholar
+[11]
+D.E. Denning
+An intrusion-detection model
+IEEE Trans. Softw. Eng., 13 (2) (1987), pp. 222-232
+View in ScopusGoogle Scholar
+[12]
+M. Everingham, L. Van Gool, C.K.I. Williams, J. Winn, A. Zisserman, The PASCAL Visual Object Classes Challenge 2007 (VOC2007) Results.
+Google Scholar
+[13]
+A. Frome, Y. Singer, F. Sha, J. Malik
+Learning globally-consistent local distance functions for shape-based image retrieval and classification
+IEEE International Conference on Computer Vision (2007), pp. 1-8
+Google Scholar
+[14]
+N. Görnitz, M. Kloft, K. Rieck, U. Brefeld
+Toward supervised anomaly detection
+J. Artif. Intell. Res., 46 (2013), pp. 235-262
+View in ScopusGoogle Scholar
+[15]
+K. Hansen, D. Baehrens, T. Schroeter, M. Rupp, K.-R. Müller
+Visual interpretation of kernel-based prediction models
+Mol Inform, 30 (9) (2011), pp. 817-826
+CrossrefView in ScopusGoogle Scholar
+[16]
+S. Harmeling, G. Dornhege, D. Tax, F. Meinecke, K.-R. Müller
+From outliers to prototypes: ordering data
+Neurocomputing, 69 (13) (2006), pp. 1608-1618
+View PDF
+View articleView in ScopusGoogle Scholar
+[17]
+H. Hoffmann
+Kernel PCA for novelty detection
+Pattern Recognit., 40 (3) (2007), pp. 863-874
+View PDF
+View articleView in ScopusGoogle Scholar
+[18]
+D. Kamarinou, C. Millard, J. Singh
+Machine learning with personal data
+Queen Mary School Law Legal Stud. Res.Paper, 247 (2016)
+Google Scholar
+[19]
+O.Z. Kraus, L.J. Ba, B.J. Frey
+Classifying and segmenting microscopy images with deep multiple instance learning
+Bioinformatics, 32 (12) (2016), pp. 52-59
+Google Scholar
+[20]
+W. Landecker, M.D. Thomure, L.M.A. Bettencourt, M. Mitchell, G.T. Kenyon, S.P. Brumby
+Interpreting individual classifications of hierarchical networks
+IEEE Symposium on Computational Intelligence and Data Mining (2013), pp. 32-38
+View in ScopusGoogle Scholar
+[21]
+S. Lapuschkin, S. Wäldchen, A. Binder, G. Montavon, W. Samek, K.-R. Müller
+Unmasking Clever Hans predictors and assessing what machines really learn
+Nat. Commun., 10 (2019), p. 1096
+View in ScopusGoogle Scholar
+[22]
+J. Laurikkala, M. Juhola, E. Kentala
+Informal identification of outliers in medical data
+The Fifth International Workshop on Intelligent Data Analysis in Medicine and Pharmacology (2000)
+Google Scholar
+[23]
+F. Li, P. Perona
+A Bayesian hierarchical model for learning natural scene categories
+IEEE Computer Society Conference on Computer Vision and Pattern Recognition (2005), pp. 524-531
+Google Scholar
+[24]
+N. Liu, D. Shin, X. Hu
+Contextual outlier interpretation
+International Joint Conference on Artificial Intelligence (2018), pp. 2461-2467
+CrossrefView in ScopusGoogle Scholar
+[25]
+S.M. Lundberg, S.-I. Lee
+A unified approach to interpreting model predictions
+Advances in Neural Information Processing Systems, Curran Associates, Inc. (2017), pp. 4765-4774
+View in ScopusGoogle Scholar
+[26]
+B. Micenková, X.-H. Dang, I. Assent, R.T. Ng
+Explaining outliers by subspace separability
+IEEE International Conference on Data Mining (2013), pp. 518-527
+View in ScopusGoogle Scholar
+[27]
+G. Montavon, M.L. Braun, K.-R. Müller
+Kernel analysis of deep networks
+J. Mach. Learn. Res., 12 (2011), pp. 2563-2581
+View in ScopusGoogle Scholar
+[28]
+G. Montavon, S. Lapuschkin, A. Binder, W. Samek, K.-R. Müller
+Explaining nonlinear classification decisions with deep Taylor decomposition
+Pattern Recognit., 65 (2017), pp. 211-222
+View PDF
+View articleView in ScopusGoogle Scholar
+[29]
+M.T. Ribeiro, S. Singh, C. Guestrin
+“Why should I trust you?”: explaining the predictions of any classifier
+ACM International Conference on Knowledge Discovery and Data Mining (2016), pp. 1135-1144
+CrossrefView in ScopusGoogle Scholar
+[30]
+L. Ruff, N. Görnitz, L. Deecke, S.A. Siddiqui, R.A. Vandermeulen, A. Binder, E. Müller, M. Kloft
+Deep one-class classification
+Proceedings of the 35th International Conference on Machine Learning (2018), pp. 4390-4399
+Google Scholar
+[31]
+W. Samek, A. Binder, G. Montavon, S. Lapuschkin, K.-R. Müller
+Evaluating the visualization of what a deep neural network has learned
+IEEE Trans. Neural Netw. Learn. Syst., 28 (11) (2017), pp. 2660-2673
+View in ScopusGoogle Scholar
+[32]
+T. Schlegl, P. Seeböck, S.M. Waldstein, U. Schmidt-Erfurth, G. Langs
+Unsupervised anomaly detection with generative adversarial networks to guide marker discovery
+International Conference on Information Processing in Medical Imaging (2017), pp. 146-157
+CrossrefGoogle Scholar
+[33]
+B. Schölkopf, R.C. Williamson, A.J. Smola, J. Shawe-Taylor, J.C. Platt
+Support vector method for novelty detection
+Advances in Neural Information Processing Systems (1999), pp. 582-588
+Google Scholar
+[34]
+K.T. Schütt, F. Arbabzadah, S. Chmiela, K.-R. Müller, A. Tkatchenko
+Quantum-chemical insights from deep tensor neural networks
+Nat. Commun., 8 (2017), p. 13890
+View in ScopusGoogle Scholar
+[35]
+G. Schwenk, S. Bach
+Detecting behavioral and structural anomalies in MediaCloud applications
+CoRR, abs/1409.8035 (2014)
+Google Scholar
+[36]
+I. Sturm, S. Bach, W. Samek, K.-R. Müller
+Interpretable deep neural networks for single-trial EEG classification
+J. Neurosci. Method., 274 (2016), pp. 141-145
+View PDF
+View articleView in ScopusGoogle Scholar
+[37]
+M. Sundararajan, A. Taly, Q. Yan
+Axiomatic attribution for deep networks
+International Conference on Machine Learning (2017), pp. 3319-3328
+View in ScopusGoogle Scholar
+[38]
+D.M.J. Tax, R.P.W. Duin
+Outlier detection using classifier instability
+Advances in Pattern Recognition, Joint IAPR International Workshops (1998), pp. 593-601
+View in ScopusGoogle Scholar
+[39]
+D.M.J. Tax, R.P.W. Duin
+Support vector data description
+Mach. Learn., 54 (1) (2004), pp. 45-66
+View in ScopusGoogle Scholar
+[40]
+M. van der Wilk, C.E. Rasmussen, J. Hensman
+Convolutional gaussian processes
+Advances in Neural Information Processing Systems 30: Annual Conference on Neural Information Processing Systems 2017, 4–9 December 2017, Long Beach, CA, USA (2017), pp. 2849-2858
+Google Scholar
+[41]
+Y. Wang, J. Wong, A. Miner
+Anomaly intrusion detection using one class SVM
+IEEE SMC Information Assurance Workshop (2004), pp. 358-364
+View in ScopusGoogle Scholar
+[42]
+E. Wulczyn, N. Thain, L. Dixon
+Ex machina: personal attacks seen at scale
+International Conference on World Wide Web (2017), pp. 1391-1399
+CrossrefView in ScopusGoogle Scholar
+[43]
+M.D. Zeiler, R. Fergus
+Visualizing and understanding convolutional networks
+European Conference on Computer Vision (2014), pp. 818-833
+CrossrefGoogle Scholar
+[44]
+S. Zhai, Y. Cheng, W. Lu, Z. Zhang
+Deep structured energy based models for anomaly detection
+International Conference on Machine Learning (2016), pp. 1100-1109
+Google Scholar
+[45]
+Y.-X. Zhang, A.-L. Luo, Y.-H. Zhao
+Outlier detection in astronomical data
+Optimizing Scientific Return for Astronomy through Information Technologies, SPIE (2004)
+Google Scholar
+[46]
+B. Zhou, A. Khosla, À. Lapedriza, A. Oliva, A. Torralba
+Learning deep features for discriminative localization
+IEEE Conference on Computer Vision and Pattern Recognition (2016), pp. 2921-2929
+Google Scholar
+Jacob Kauffmann received a Bachelors degree in Computer Science from TU Berlin in 2014 and a Masters degree in Computer Science from TU Berlin in 2017. He is currently a Ph. D. student in the Machine Learning Group at TU Berlin.
+Klaus-Robert Müller (Ph.D. 92) has been a Professor of computer science at TU Berlin since 2006; co-director Berlin Big Data Center. He won the 1999 Olympus Prize of German Pattern Recognition Society, the 2006 SEL Alcatel Communication Award, and the 2014 Science Prize of Berlin. Since 2012, he is an elected member of the German National Academy of Sciences Leopoldina.
+Grégoire Montavon received a Masters degree in Communication Systems from École Polytechnique Fédérale de Lausanne, in 2009 and a Ph.D. degree in Machine Learning from the Technische Universität Berlin, in 2013. He is currently a Research Associate in the Machine Learning Group at TU Berlin.
+1
+Here, we use the AUC metric instead of the rank in order to produce continuous values in the scatter plot.
+Recommended articles
+Based on reading popularity
+Research article
+Open access
+Two-step residual-error based approach for anomaly detection in engineering systems using variational autoencoders
+Ana González-Muñiz, …, Daniel Pérez
+Computers and Electrical Engineering • Volume 101 • 2022 • Article 108065
+View PDF
+Research article
+Open access
+Seeded graph matching
+Donniell E. Fishkind, …, Carey E. Priebe
+Pattern Recognition • Volume 87 • 2019 • Pages 203-215
+View PDF
+Research article
+Open access
+A novel method of human identification based on dental impression image
+Jiafa Mao, …, Weigou Sheng
+Pattern Recognition • Volume 144 • 2023 • Article 109864
+View PDF
+Research article
+Open access
+Malware classification for the cloud via semi-supervised transfer learning
+Xianwei Gao, …, Hui Xie
+Journal of Information Security and Applications • Volume 55 • 2020 • Article 102661
+View PDF
+Research article
+Open access
+Secure embedded intelligence in nuclear systems: Framework and methods
+Humberto E. Garcia, …, Bri L. Rolston
+Annals of Nuclear Energy • Volume 140 • 2020 • Article 107261
+View PDF
+Research article
+Open access
+A siamese-based verification system for open-set architecture attribution of synthetic images
+Lydia Abady, …, Mauro Barni
+Pattern Recognition Letters • Volume 180 • 2024 • Pages 75-81
+View PDF
+Cited by (81)
+Research article
+Explaining anomalies detected by autoencoders using Shapley Additive Explanations[Formula presented]
+Antwarg Friedman L., …, Rokach L.
+Expert Systems with Applications • Volume 186 • 2021 • Article 115736
+Show abstract
+A Survey on Explainable Anomaly Detection
+Li Z., …, van Leeuwen M.
+ACM Transactions on Knowledge Discovery from Data • Volume 18 • 2023 • Article 23
+Explainable AI Methods - A Brief Overview
+Holzinger A., …, Samek W.
+Lecture Notes in Computer Science (including subseries Lecture Notes in Artificial Intelligence and Lecture Notes in Bioinformatics) • Volume 13200 LNAI • 2022
+A literature review on one-class classification and its potential applications in big data
+Seliya N., …, Khoshgoftaar T.M.
+Journal of Big Data • Volume 8 • 2021 • Article 122
+A Unifying Review of Deep and Shallow Anomaly Detection
+Ruff L., …, Müller K.-R.
+Proceedings of the IEEE • Volume 109 • 2021 • Article 9347460
+Explaining Deep Neural Networks and Beyond: A Review of Methods and Applications
+Samek W., …, Müller K.-R.
+Proceedings of the IEEE • Volume 109 • 2021 • Article 9369420
+View all citing articles on Scopus
+Metrics
+Citations
+Citation Indexes
+81
+Patent Family Citations
+1
+Captures
+Mendeley Readers
+118
+View details
+© 2020 The Authors. Published by Elsevier Ltd.
+About ScienceDirect
+Remote access
+Contact and support
+Terms and conditions
+Privacy policy
+Cookie settings
+
+All content on this site: Copyright © 2026 Elsevier B.V., its licensors, and contributors. All rights are reserved, including those for text and data mining, AI training, and similar technologies. For all open access content, the relevant licensing terms apply.

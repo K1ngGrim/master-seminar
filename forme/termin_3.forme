@@ -1,0 +1,141 @@
+deck "Termin 3: Gliederung der Ausarbeitung"
+theme "theme.forme"
+theme "components.forme"
+
+section "Gliederung"
+
+section "Thema"
+
+slide @nachtrag layout=content {
+  fill @title "Wiederholung aus Termin 1(2)"
+
+  column @fbody within=content gap=32 {
+    column @lfbox fill=$step radius=32 pad=32 gap=10 {
+      text @lflabel "**Forschungsfrage 1**" size=26 color=$primary
+      text @lftext "Welche Shortcuts wurden in ML-basierten IDS nachgewiesen und worauf gehen sie zurück?" size=30
+    }
+    column @lfbox2 fill=$step radius=32 pad=32 gap=10 {
+      text @lflabel2 "**Forschungsfrage 2**" size=26 color=$primary
+      text @lftext2 "Lassen sich Clever-Hans-Effekte in (anomaliebasierten) IDS mit XAI-Methoden aufdecken?" size=30
+    }
+  }
+}
+
+slide @fragen layout=content {
+  fill @title "Wiederholung: Leitfrage und Forschungsfragen"
+
+  column @fbody within=content gap=32 {
+    column @lfbox fill=$step radius=32 pad=32 gap=10 {
+      text @lflabel "**Leitfrage**" size=26 color=$primary
+      text @lftext "Inwieweit eignen sich XAI-Methoden, um Clever-Hans-Effekte in *anomaliebasierten* Intrusion-Detection-Systemen aufzudecken?" size=30
+      text @lfkap "**Präzisiert** gegenüber der Zwischenpräsi: Für überwachte IDS haben Erklärungsmethoden Shortcuts bereits aufgedeckt. Offen ist der anomaliebasierte Fall, den das Basispaper mit unüberwachten Modellen abdeckt." style=caption
+    }
+
+    row @ffs gap=48 {
+      column @ff1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=40 gap=20 {
+        text @ffn1 "FF1" fill=$step radius=36 w=104 h=72 size=30 align=center valign=middle color=$primary
+        text @fft1 "Welche Shortcuts wurden in ML-basierten IDS nachgewiesen, und worauf gehen sie zurück?" size=24
+      }
+      column @ff2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=40 gap=20 {
+        text @ffn2 "FF2" fill=$step radius=36 w=104 h=72 size=30 align=center valign=middle color=$primary
+        text @fft2 "Wie decken Kauffmann et al. Clever-Hans-Effekte in unüberwachten Modellen mit XAI auf?" size=24
+      }
+      column @ff3 fill=$panel stroke=$border stroke.width=2 radius=32 pad=40 gap=20 {
+        text @ffn3 "FF3" fill=$step radius=36 w=104 h=72 size=30 align=center valign=middle color=$primary
+        text @fft3 "Welche Kriterien muss eine Erklärung erfüllen, um in IDS als verlässlicher Hinweis auf einen Clever-Hans-Effekt zu gelten?" size=24
+      }
+    }
+  }
+
+  notes "Zur Erinnerung die Fragen, an denen sich die Gliederung ausrichtet. Die Leitfrage fragt, inwieweit sich XAI-Methoden eignen, um Clever-Hans-Effekte in anomaliebasierten IDS aufzudecken. Dafür braucht es drei Bausteine. FF1 ist das Problem: Welche Shortcuts sind in ML-basierten IDS belegt, und woher kommen sie? Das war im Kern die Zwischenpräsentation. FF2 ist das Werkzeug: Wie gehen Kauffmann et al. im Basispaper vor, um solche Effekte in unüberwachten Modellen zu finden? FF3 ist das Vertrauen in das Werkzeug: Wann ist eine Erklärung überhaupt ein verlässlicher Hinweis auf einen Shortcut? Hier kommt das Framing-Paper von Maseno et al. zum Tragen. Die Leitfrage führt die drei Bausteine zusammen. Weil die Arbeit rein literaturbasiert ist, ist die Leitfrage bewusst als Bewertungsfrage formuliert: Die Arbeit prüft anhand der Literatur, ob und unter welchen Bedingungen der Ansatz tragfähig ist. Wichtig: Gegenüber der Zwischenpräsentation habe ich die Leitfrage auf anomaliebasierte IDS eingegrenzt. Für überwachte IDS haben Jacobs et al. und Engelen et al. Shortcuts bereits mit Erklärungsmethoden gefunden, das kommt in Kapitel 3 vor. Das Basispaper untersucht dagegen unüberwachte Modelle, und anomaliebasierte IDS sind genau dieser Fall."
+}
+
+// ---------------------------------------------------------------------------
+// Folie 1: Roter Faden
+// ---------------------------------------------------------------------------
+slide @faden layout=content {
+  fill @title "Der rote Faden"
+
+  column @body within=content gap=40 {
+    column @banner fill=$step radius=32 pad=32 {
+      text @lf "**Leitfrage:** Inwieweit eignen sich Methoden der XAI, um Clever-Hans-Effekte in *anomaliebasierten* Intrusion-Detection-Systemen aufzudecken?" size=32
+    }
+
+    row @steps gap=72 {
+
+      column @s1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=40 gap=16 {
+        row {
+          text @n1 "1" fill=$step radius=36 w=72 h=72 size=36 align=center valign=middle
+          text @h1 "**Problem**" size=32 valign=middle pad=12
+        }
+        text @b1 "Shortcuts in ML-basierten IDS sind belegt. Sie entstehen (unteranderem) bei der Erzeugung der Daten und bleiben auch mit Standardmetriken unsichtbar." size=24
+        text @f1 "Kap. 3, FF1" style=caption
+      }
+      column @s2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=40 gap=16 {
+        row {
+          text @n2 "2" fill=$step radius=36 w=72 h=72 size=36 align=center valign=middle
+          text @h2 "**Werkzeug**" size=32 valign=middle pad=12
+        }
+        text @b2 "Kauffmann et al. decken Clever-Hans-Effekte mit XAI auch in unüberwachten Modellen auf, ohne Labels." size=24
+        text @f2 "Kap. 4, FF2" style=caption
+      }
+      column @s3 fill=$panel stroke=$border stroke.width=2 radius=32 pad=40 gap=16 {
+        row {
+          text @n3 "3" fill=$step radius=36 w=72 h=72 size=36 align=center valign=middle
+          text @h3 "**Vertrauen**" size=32 valign=middle pad=12
+        }
+        text @b3 "Wann ist eine Erklärung ein verlässlicher Hinweis auf einen Shortcut? Kriterien aus der Literatur." size=24
+        text @f3 "Kap. 5, FF3" style=caption
+      }
+    }
+
+  }
+
+  arrow @a1 x=@s1.right+12 y=@s1.cy x2=@s2.left-12 y2=@s2.cy
+  arrow @a2 x=@s2.right+12 y=@s2.cy x2=@s3.left-12 y2=@s3.cy
+
+  notes "Die Arbeit baut die Antwort auf die Leitfrage aus drei Bausteinen auf. Erstens das Problem: Für ML-basierte IDS ist belegt, dass Modelle Shortcuts lernen, etwa TTL-Werte oder Artefakte der Flow-Bildung. Das ist Kapitel 3 und beantwortet FF1. Zweitens das Werkzeug: Das Basispaper zeigt, wie man Clever-Hans-Effekte mit XAI findet, und zwar auch in unüberwachten Modellen ohne Labels. Kapitel 4, FF2. Drittens das Vertrauen: Eine Erklärung ist selbst kein Beweis. Kapitel 5 fasst zusammen, welche Kriterien die Literatur an verlässliche Erklärungen stellt, vor allem Maseno et al. für IDS, ergänzt um Warnecke et al., Kauffmann et al. und DeGrave et al. Das beantwortet FF3. In Kapitel 6 werden die drei Bausteine auf anomaliebasierte IDS angewandt. Das beantwortet die Leitfrage. Die Diskussion in Kapitel 7 greift eine Spannung auf: In der IDS-Literatur kommen Shortcuts aus den Daten, im Basispaper eher aus dem Modell, weil Distanzfunktionen keine Invarianzen lernen. Anomaliebasierte IDS sind oft distanzbasiert und tragen damit beide Risiken."
+}
+
+// ---------------------------------------------------------------------------
+// Folie 2: Kapitel und wo welche Frage beantwortet wird
+// ---------------------------------------------------------------------------
+slide @kapitel layout=content {
+  fill @title "(Meta-)Kapitel und Fragestellungen"
+
+  table @g within=content size=22 cols="2.1,6.0,0.5,1.1" header.fill=$step stripe=$panel border=$border {
+    row "**Kapitel**" "**Inhalt**" "**S.**" "**Antwort auf**"
+    row "1 Einleitung" "Motivation, Leitfrage und Forschungsfragen, Vorgehen" "2" "–"
+    row "2 Grundlagen" "Anomaliebasierte NIDS und Flows, Shortcuts (i.i.d. vs. o.o.d.), XAI-Verfahren" "5" "–"
+    row "3 Shortcuts in IDS" "Ursachen in der Datenerzeugung, nachgewiesene Shortcuts, Aufdeckung per XAI" "6" "**FF1**"
+    row "4 Basispaper" "BiLRP, LRP für Anomaliemodelle, Vorgehen in vier Schritten, Ursache im Modell" "5" "**FF2**"
+    row "5 Zuverlässigkeit" "Kriterien für verlässliche Erklärungen aus der Literatur" "4" "**FF3**"
+    row "6 Übertragung" "Die drei Bausteine auf anomaliebasierte IDS übertragen, Voraussetzungen und Probleme aufzeigen" "5" "**Leitfrage**"
+    row "7 Diskussion" "Daten- vs. Modellursache, Grenzen von XAI, Limitationen der Arbeit" "2" "–"
+    row "8 Fazit" "Antworten zusammengefasst, Ausblick" "1" "–"
+  }
+
+  notes "Acht Kapitel. Kapitel 1 und 2 schaffen die Basis, die Grundlagen sind bewusst auf fünf Seiten begrenzt. Jede Forschungsfrage hat ein eigenes Kapitel: FF1 in Kapitel 3, FF2 in Kapitel 4, FF3 in Kapitel 5. Jedes dieser Kapitel endet mit einem Zwischenfazit, das die Frage direkt beantwortet. Kapitel 6 führt die drei Antworten zusammen und beantwortet damit die Leitfrage. Kapitel 7 ordnet das Ergebnis ein und nennt die Grenzen, unter anderem, dass die Arbeit keinen empirischen Nachweis liefert. Ich verstehe die Arbeit als strukturierte Literaturzusammenfassung entlang der Forschungsfragen. Eigene Einordnung gibt es vor allem in Kapitel 6, wo die Ergebnisse auf anomaliebasierte IDS bezogen werden. Frage an Sie: Passt diese Tiefe, oder wünschen Sie mehr oder weniger eigene Einordnung?"
+}
+
+// ---------------------------------------------------------------------------
+// Folie 3: Wo welche Quellen einfließen
+// ---------------------------------------------------------------------------
+slide @quellen layout=content {
+  fill @title "Wo welche Quellen einfließen"
+
+  table @q within=content size=20 pad=12 cols="1.9,5.0,3.1" header.fill=$step stripe=$panel border=$border {
+    row "**Kapitel**" "**Quellen**" "**Rolle**"
+    row "1 Einleitung" "Jacobs 2022, DeGrave 2021, Geirhos 2020, Kauffmann 2025" "Motivation, Lücke"
+    row "2 Grundlagen" "Sharafaldin 2018, Mirsky 2018, Geirhos 2020, Lapuschkin 2019, Lundberg & Lee 2017" "Begriffe, Datensatz, Methoden"
+    row "3 Shortcuts in IDS" "Jacobs 2022, Engelen 2021, Arp 2022, Liu 2022, Flood 2024" "Belege und Ursachen"
+    row "4 Basispaper" "**Kauffmann 2025**, Kauffmann 2020, Vielhaben 2024, Lapuschkin 2019" "Vorgehen, Methoden"
+    row "5 Zuverlässigkeit" "**Maseno 2026**, Warnecke 2020, Kauffmann 2025, DeGrave 2021, Jacobs 2022" "Kriterien für verlässliche Erklärungen"
+    row "6 Übertragung" "Kauffmann 2025, Mirsky 2018, Eskin 2002, Antwarg 2019, Nguyen 2019 (GEE), Han 2021 (DeepAID)" "Brücke zu anomaliebasierten NIDS"
+    row "7 Diskussion" "Maseno 2026, Jacobs 2022, Geirhos 2020, Ye 2025" "Grenzen, Einordnung"
+  }
+
+  text @legende "**Fett:** vorgeschlagene Paper." x=@q.x y=@q.bottom+28 w=@q.w style=caption
+
+  notes "Die beiden vorgegebenen Paper tragen je einen Baustein: Kauffmann et al. das Werkzeug in Kapitel 4, Maseno et al. die Kriterien für verlässliche Erklärungen in Kapitel 5. Maseno arbeitet mit tabellarischen Flow-Merkmalen, also genau der Datenform, auf der auch anomaliebasierte NIDS lernen. Ergänzt wird Kapitel 5 durch Warnecke et al., die Kriterien für Erklärungen speziell in der IT-Sicherheit aufstellen. Kapitel 3 baut auf Jacobs et al. und Engelen et al. auf, ergänzt um Liu et al. und Flood et al. zu Fehlern in NIDS-Datensätzen. Für Kapitel 6 kommen Arbeiten hinzu, die Erklärungsverfahren auf Anomaliedetektoren anwenden: Antwarg et al. mit SHAP für Autoencoder sowie GEE und DeepAID für Netzwerk- und Sicherheitsdaten. Diese erklären einzelne Anomalien, suchen aber nicht gezielt nach Shortcuts. Genau diese Lücke greift die Arbeit auf."
+}

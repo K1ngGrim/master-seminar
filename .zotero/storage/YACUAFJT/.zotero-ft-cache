@@ -1,0 +1,145 @@
+Conference PaperPDF Available
+Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case Study
+May 2021
+DOI:10.1109/SPW53761.2021.00009
+Conference: 2021 IEEE Security and Privacy Workshops (SPW)
+Authors:
+Gints Engelen
+Vera Rimmer
+KU Leuven
+Wouter Joosen
+KU Leuven
+Citations (345)
+References (15)
+Abstract
+Numerous studies have demonstrated the effectiveness of machine learning techniques in application to network intrusion detection. And yet, the adoption of machine learning for securing large-scale network environments remains challenging. The community acknowledges that network security presents unique challenges for machine learning, and the lack of training data representative of modern traffic remains one of the most intractable issues. New attempts are continuously made to develop high quality benchmark datasets and proper data collection methodologies. The CICIDS2017 dataset is one of the recent results, created to meet the demanding criterion of representativeness for network intrusion detection. In this paper we revisit CICIDS2017 and its data collection pipeline and analyze correctness, validity and overall utility of the dataset for the learning task. During this in-depth analysis, we uncover a series of problems with traffic generation, flow construction, feature extraction and labelling that severely affect the aforementioned properties. We investigate the causes of these shortcomings and address most of them by applying an improved data processing methodology. As a result, more than 20 percent of original traffic traces are reconstructed or relabelled. Machine learning benchmarks on the final dataset demonstrate significant improvements. Our study exemplifies how data collection issues may have enormous impact on model evaluation and provides recommendations for their anticipation and prevention.
+
+Discover the world's research
+
+25+ million members
+160+ million publication pages
+2.3+ billion citations
+Join for free
+Public Full-text 1
+Content uploaded by Vera Rimmer
+Author content
+Content may be subject to copyright.
+Citations (345)
+References (15)
+... Our heads are standard estimators; we say so. The claim is about their packaging and evaluation: event-level honesty instead of confident misattribution, measured end-to-end on data with audited labels [10,20]. ...
+... Snort [32], Zeek [30], YARA [40], and Suricata [28] anchor the deterministic tier. The DARPA-critique tradition [21,22] set the standard for dataset skepticism; audits of CICIDS2017 [10,20] document systematic labeling errors. We use both stratified and temporal splits and audit against the corrected labels. ...
+... EMBER2024 [16]: 3.85M binaries; temporal split by week, with the public challenge set held out; 2.19M ground-truth-unknown training rows. Label errors in the original CICIDS2017 are documented [10,20]; on top of the audited variant, we repair raw-label encoding artifacts (U+FFFD mojibake in the web-attack labels) and a singular/plural naming drift (Backdoor), which a naive ingestion would silently route to the unknown class; micro-classes (11 Heartbleed, 36 Infiltration flows) are retained rather than dropped and stratified exactly. Every count is checked against the frozen schema in code before any experiment runs. ...
+VX-One: Typed, Calibrated Decision Heads for Real-Time Perimeter Triage - An empirical study of unknown-attack honesty, cascade gray zones, and calibration under drift
+Preprint
+Full-text available
+Oct 2026
+Juan S. Santillana
+View
+Show abstract
+... Ring et al. (2019) reviewed network intrusion datasets and found that none satisfied all criteria of realism, labelling, attack diversity and currency, while noting that the KDD family, including NSL-KDD, remained widely used because it enables comparison with prior work. Newer datasets such as CIC-IDS2017 were created to reflect modern traffic and attacks (Sharafaldin et al., 2018), yet Engelen et al. (2021) showed that CIC-IDS2017 contains labelling and feature-extraction errors that alter measured classifier performance. Arp et al. ...
+... Mutual information, computed before training, ranked src_bytes and dst_bytes first, and Mann-Whitney U tests confirmed that all key rate and volume features differed significantly between normal and outlier traffic (p < 0.001). The convergence of model-based and statistical evidence indicates that the classifier has learned genuine behavioural signatures of attacks rather than artefacts of the dataset, which is an important consideration given the dataset quality concerns raised by Engelen et al. (2021). It also means that monitoring efforts can be focused on a compact set of connection-level statistics that do not require payload inspection. ...
+A Robust LightGBM-Based Machine Learning Framework for Network Outlier Detection
+Article
+Jul 2026
+View
+Show abstract
+... Sarhan et al. [6] argue that re-expressing datasets with a common feature set improves the generalizability and comparability of results, at the price of discarding datasetspecific detail. Documented quality issues, such as the labeling and flow-construction errors in CICIDS2017 [28], imply that cross-dataset results must be interpreted with care: a model that appears to transfer may be exploiting shared artifacts. ...
+... • Benchmarks with realistic domain structure. Public datasets are synthetic, aging, and inconsistent in features and labels [37], [38], [28]. Benchmarks with multiple realistic environments, consistent labels, and temporal ordering are needed for both network and software transfer, along with standardized domain-held-out protocols. ...
+Cross-Domain Transfer Learning for Network Intrusion Detection and Software Vulnerability Prediction in Heterogeneous IT Environments: A Review
+Preprint
+Full-text available
+Sep 2026
+Sani L. Garba
+View
+Show abstract
+... The first is benchmark error. Revisiting CIC-IDS2017, researchers reported problems in traffic generation, flow construction, feature extraction, and labeling, and showed that correcting them changed benchmark results significantly [11]. Others found packet misorder, packet duplication, and attacks that were executed but not labeled [12], and a later study extended the audit to CSE-CIC-IDS-2018, reported many previously undocumented errors, and released a recreated dataset with reverse-engineered labeling logic [13]. ...
+... The evidence shows a recurring pattern. Intrusion benchmarks contain errors that change conclusions [11]- [13]; vulnerability detectors lose accuracy on unseen projects [14], [15]; learned defensive policies degrade when networks change [29]; and early response-agent benchmarks show that detecting a threat and acting on it with appropriate restraint are separate skills [9]. ...
+AI-Driven Cybersecurity Operations: Integrating Intelligent Network Monitoring, Software Security Analytics, and Automated Incident Response
+Preprint
+Full-text available
+Sep 2026
+Afeez AL Islam
+View
+Show abstract
+Systematic prediction inversion in cross-domain IoT and enterprise network intrusion detection
+Article
+Oct 2026ANN TELECOMMUN
+View
+Show abstract
+How evaluation protocol choices inflate intrusion detection accuracy: A three-dataset systematic study
+Article
+Oct 2026
+Chaieb Omar
+View
+Aplicación de inteligencia artificial para la detección de tráfico malicioso y el fortalecimiento de la seguridad digital: Caso de estudio: Application of Artificial Intelligence for Malicious Traffic Detection and Strengthening Digital Security: A Case Study
+Article
+Full-text available
+Oct 2026
+Arlington Alex Arteaga PérezFabricio Javier Santana Campoverde
+View
+Show abstract
+An AI-Driven Cloud Resilience and Cybersecurity Decision-Support Framework for Resilient U.S. Enterprise IT Operations
+Article
+Jul 2026
+Md. Mamunur Rashid
+View
+Show abstract
+NetFlowMeter: High-Performance Network Flow Feature Extraction
+Chapter
+Oct 2026
+Ettore Ermes PennucciGregorio Dalia
+Andrea Di SorboCorrado Aaron Visaggio
+View
+Uncertainty-Calibrated Explainable AI for Cybersecurity Alert Prioritization: Improving Detection Reliability and Human Decision-Making
+Article
+Dec 2024
+Maishar Mostari Zenia
+View
+Show abstract
+Show more
+Recommended publications
+Discover more
+Conference Paper
+Full-text available
+Scalable Network Intrusion Detection via Advanced Feature Engineering and Correlation Analysis on th...
+March 2026
+Ali Mohsin
+Muhammad Zunnurain HussainKabeer Ahmad[...]Iqra Azam
+View full-text
+Chapter
+Open-World Network Intrusion Detection
+April 2022 · Lecture Notes in Computer Science
+Vera Rimmer
+Wouter Joosen
+Azqa Nadeem[...]
+Sicco Verwer
+This chapter contributes to the ongoing discussion of strengthening security by applying AI techniques in the scope of intrusion detection. The focus is set on open-world detection of attacks through data-driven network traffic analysis. This research topic is complementary to the earlier chapter on intelligent malware detection. In this chapter, we revisit the foundations of machine ... [Show full abstract]
+Read more
+Conference Paper
+Full-text available
+Adaptive Network Intrusion Detection using Optimised Machine Learning Models
+November 2021
+Dane Lesley Brown
+Hatitye Chindove
+Network intrusion detection system (NIDS) adoption is essential for mitigating computer network attacks in various scenarios. However, the increasing complexity of computer networks and attacks make it challenging to classify network traffic. Machine learning (ML) techniques in a NIDS can be affected by different scenarios, and thus the recency, size and applicability of datasets are vital ... [Show full abstract]
+View full-text
+Article
+Adaptive Machine Learning Based Network Intrusion Detection
+January 2022 · Journal of the ACM
+Hatitye Chindove
+Dane Lesley Brown
+Network intrusion detection system (NIDS) adoption is essential for mitigating computer network attacks in various scenarios. However, the increasing complexity of computer networks and attacks make it challenging to classify network traffic. Machine learning (ML) techniques in a NIDS can be affected by different scenarios, and thus the recency, size and applicability of datasets are vital ... [Show full abstract]
+Read more
+Join for free
+Login
+Company
+About us
+News
+Careers
+Support
+Help Center
+Business solutions
+Advertising
+Recruiting
+© 2008-2026 ResearchGate GmbH. All rights reserved.
+TermsPrivacyCopyrightImprintConsent preferences

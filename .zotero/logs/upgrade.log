@@ -1,0 +1,165 @@
+
+
+appName => Zotero, version => 10.0.8 (ARM64), os => macOS 26.5.2, locale => de, extensions => Better BibTeX for Zotero (9.0.77, extension)
+
+=========================================================
+
+(4)(+0000000): PRAGMA foreign_keys = false
+
+(3)(+0000000): Getting contents of [xpconnect wrapped nsIChannel]
+
+(4)(+0000000): SELECT 1 FROM itemDataValues WHERE value=0 LIMIT 1
+
+(4)(+0000000): Beginning DB transaction 5Ch6SHy8
+
+(3)(+0000000): Getting contents of [xpconnect wrapped nsIChannel]
+
+(3)(+0000001): Updating custom tables
+
+(4)(+0000000): PRAGMA foreign_keys
+
+(4)(+0000000): SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND tbl_name=? ['customItemTypes']
+
+(4)(+0000000): DELETE FROM itemTypesCombined
+
+(4)(+0000000): DELETE FROM fieldsCombined
+
+(4)(+0000000): DELETE FROM itemTypeFieldsCombined
+
+(4)(+0000001): DELETE FROM baseFieldMappingsCombined
+
+(4)(+0000001): INSERT INTO itemTypesCombined SELECT itemTypeID, typeName, display, 0 AS custom FROM itemTypes UNION SELECT customItemTypeID + 10000 AS itemTypeID, typeName, display, 1 AS custom FROM customItemTypes
+
+(4)(+0000000): INSERT INTO fieldsCombined SELECT fieldID, fieldName, NULL AS label, fieldFormatID, 0 AS custom FROM fields UNION SELECT customFieldID + 10000 AS fieldID, fieldName, label, NULL, 1 AS custom FROM customFields
+
+(4)(+0000000): INSERT INTO itemTypeFieldsCombined SELECT itemTypeID, fieldID, hide, orderIndex FROM itemTypeFields UNION SELECT customItemTypeID + 10000 AS itemTypeID, COALESCE(fieldID, customFieldID + 10000) AS fieldID, hide, orderIndex FROM customItemTypeFields
+
+(4)(+0000002): INSERT INTO baseFieldMappingsCombined SELECT itemTypeID, baseFieldID, fieldID FROM baseFieldMappings UNION SELECT customItemTypeID + 10000 AS itemTypeID, baseFieldID, customFieldID + 10000 AS fieldID FROM customBaseFieldMappings
+
+(3)(+0000000): Getting contents of [xpconnect wrapped nsIChannel]
+
+(3)(+0000001): Migrating user data tables from version 130 to 131
+
+(4)(+0000000): REPLACE INTO settings VALUES ('client', 'lastCompatibleVersion', ?) ['10.0.8']
+
+(4)(+0000000): REPLACE INTO version (schema,version) VALUES (?,?) ['compatibility', 9]
+
+(4)(+0000000): REPLACE INTO fileTypes VALUES(8, 'ebook')
+
+(4)(+0000001): REPLACE INTO fileTypeMIMETypes VALUES(8, 'application/epub+zip')
+
+(4)(+0000000): REPLACE INTO fileTypeMIMETypes VALUES(8, 'application/epub')
+
+(4)(+0000000): CREATE INDEX IF NOT EXISTS itemData_valueID ON itemData(valueID)
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['itemAttachments', 'lastRead']
+
+(4)(+0000000): CREATE INDEX IF NOT EXISTS itemAttachments_lastRead ON itemAttachments(lastRead)
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['libraries', 'isAdmin']
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['itemDataValues', 'valueNormalized']
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['tags', 'nameNormalized']
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['creators', 'firstNameNormalized']
+
+(4)(+0000001): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['creators', 'lastNameNormalized']
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['itemAnnotations', 'textNormalized']
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['itemAnnotations', 'commentNormalized']
+
+(4)(+0000000): SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND tbl_name=? ['fulltextItemWords']
+
+(4)(+0000000): SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND tbl_name=? ['fulltextWords']
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['savedSearchConditions', 'required']
+
+(4)(+0000000): SELECT itemID, path FROM itemAttachments WHERE linkMode IN (0, 1) AND (path LIKE ? OR path LIKE ?) ['storage:%/%', 'storage:%\%']
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['items', 'clientVersion']
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['collections', 'clientVersion']
+
+(4)(+0000000): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['savedSearches', 'clientVersion']
+
+(4)(+0000001): SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=? ['libraries', 'clientVersion']
+
+(4)(+0000000): REPLACE INTO version (schema,version) VALUES (?,?) ['userdata', 131]
+
+(4)(+0000000): SELECT version FROM version WHERE schema='triggers'
+
+(3)(+0000000): Getting contents of [xpconnect wrapped nsIChannel]
+
+(3)(+0000000): Updating custom tables
+
+(4)(+0000000): PRAGMA foreign_keys
+
+(4)(+0000000): DELETE FROM itemTypesCombined
+
+(4)(+0000000): DELETE FROM fieldsCombined
+
+(4)(+0000000): DELETE FROM itemTypeFieldsCombined
+
+(4)(+0000000): DELETE FROM baseFieldMappingsCombined
+
+(4)(+0000000): INSERT INTO itemTypesCombined SELECT itemTypeID, typeName, display, 0 AS custom FROM itemTypes UNION SELECT customItemTypeID + 10000 AS itemTypeID, typeName, display, 1 AS custom FROM customItemTypes
+
+(4)(+0000000): INSERT INTO fieldsCombined SELECT fieldID, fieldName, NULL AS label, fieldFormatID, 0 AS custom FROM fields UNION SELECT customFieldID + 10000 AS fieldID, fieldName, label, NULL, 1 AS custom FROM customFields
+
+(4)(+0000000): INSERT INTO itemTypeFieldsCombined SELECT itemTypeID, fieldID, hide, orderIndex FROM itemTypeFields UNION SELECT customItemTypeID + 10000 AS itemTypeID, COALESCE(fieldID, customFieldID + 10000) AS fieldID, hide, orderIndex FROM customItemTypeFields
+
+(4)(+0000001): INSERT INTO baseFieldMappingsCombined SELECT itemTypeID, baseFieldID, fieldID FROM baseFieldMappings UNION SELECT customItemTypeID + 10000 AS itemTypeID, baseFieldID, customFieldID + 10000 AS fieldID FROM customBaseFieldMappings
+
+(4)(+0000000): Committed DB transaction 5Ch6SHy8
+
+(3)(+0000000): Checking database schema integrity
+
+(4)(+0000000): SELECT COUNT(*) FROM fieldsCombined
+
+(4)(+0000000): SELECT COUNT(*) FROM itemTypeFieldsCombined
+
+(4)(+0000001): SELECT itemTypeID FROM itemTypes WHERE typeName='attachment'
+
+(4)(+0000000): SELECT itemTypeID FROM itemTypes WHERE typeName='note'
+
+(4)(+0000000): SELECT itemTypeID FROM itemTypes WHERE typeName='annotation'
+
+(4)(+0000000): SELECT CASE type WHEN 'table' THEN 'table:' || tbl_name WHEN 'index' THEN 'index:' || name WHEN 'trigger' THEN 'trigger:' || name END FROM sqlite_master WHERE type IN ('table', 'index', 'trigger')
+
+(3)(+0000000): Getting contents of [xpconnect wrapped nsIChannel]
+
+(4)(+0000001): PRAGMA foreign_key_check
+
+(4)(+0000005): SELECT COUNT(*) > 0 FROM items WHERE itemTypeID IS NULL
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM itemAttachments JOIN items USING (itemID) WHERE itemTypeID != 3
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM itemData WHERE fieldID NOT IN (SELECT fieldID FROM itemTypeFieldsCombined WHERE itemTypeID=(SELECT itemTypeID FROM items WHERE itemID=itemData.itemID))
+
+(4)(+0000001): SELECT COUNT(*) > 0 FROM items WHERE itemTypeID=3 AND itemID NOT IN (SELECT itemID FROM itemAttachments)
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM items WHERE itemTypeID=1 AND itemID NOT IN (SELECT itemID FROM itemAnnotations)
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM itemAttachments WHERE parentItemID IN (SELECT itemID FROM items WHERE itemTypeID=28) AND linkMode != 4
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM itemAttachments WHERE parentItemID IN (SELECT itemID FROM items WHERE itemTypeID IN (3, 1))
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM itemNotes WHERE parentItemID IN (SELECT itemID FROM items WHERE itemTypeID IN (28, 3, 1))
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM creators WHERE firstName='' AND lastName=''
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM fulltextItems WHERE itemID NOT IN (SELECT itemID FROM items WHERE itemTypeID=3)
+
+(4)(+0000001): SELECT COUNT(*) > 0 FROM itemAttachments WHERE linkMode NOT IN (0,1,2,3,4)
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM creators WHERE fieldMode = 1 AND firstName != ''
+
+(4)(+0000000): SELECT COUNT(*) > 0 FROM settings WHERE setting='account' AND key='userID' AND TYPEOF(value)='text'
+
+(4)(+0000000): SELECT collectionID, parentCollectionID FROM collections
+
+(4)(+0000000): DELETE FROM settings WHERE setting='db' AND key='integrityCheck'
+
+(4)(+0000000): PRAGMA foreign_keys = true

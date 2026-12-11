@@ -1,0 +1,244 @@
+deck "Shortcuts in ML-basierten Intrusion-Detection-Systemen"
+theme "./theme.forme"
+
+// Zwischenpräsentation (ca. 10 min, 7 Inhaltsfolien + Titel + Quellen als Backup)
+// Roter Faden: Labor gut, Realität schlecht → Shortcut als Erklärung → warum das ein Problem ist + Leitfrage
+//              → Datensatz → Ursachen mit Beispielen → Metriken → Fazit und Ausblick (XAI)
+// Zielgruppe: Informatik-Bachelor. XAI-Methoden bewusst ausgeklammert (Abschlusspräsentation).
+// Inhalte und Belege: ../notes/Zwischenpraesi_Inhalte.md
+
+slide @titel layout=title {
+  fill @title "Shortcuts in ML-basierten Intrusion-Detection-Systemen"
+  fill @author "Florian Kaiser"
+  text @untertitel "Zwischenpräsentation" style=lead color=$primary x=152 y=@title.bottom+16 w=1152
+  notes """
+    - Heute: das **Problem**. Warum lernen IDS-Modelle das Falsche?
+    - Wie man es aufdeckt: Abschlusspräsentation
+  """
+}
+
+// ================================================================ Motivation
+section "Motivation"
+
+slide @motivation layout=content {
+  fill @title "Motivation"
+  column @inhalt within=content gap=24 {
+    text @idee "Ein **IDS** ist eine Alarmanlage fürs Netzwerk. ML-basierte IDS **lernen aus Beispielen**." style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=32
+    row @vergleich h=380 gap=$gap {
+      column @labor fill=$panel stroke=$border stroke.width=2 radius=32 pad=40 gap=16 {
+        text @labor_kopf "Im Test mit Labordaten" style=h2 align=left color=$ink
+        text @labor_zahl "> 99 %" style=title size=120 color=$primary
+        text @labor_text "der Angriffe werden erkannt, wie viele Arbeiten berichten" style=body
+      }
+      column @campus fill=$step stroke=$border stroke.width=2 radius=32 pad=40 gap=16 {
+        text @campus_kopf "Im echten Uni-Netz" style=h2 align=left color=$ink
+        text @campus_zahl "1 von 3" style=title size=120 color=#DC2626
+        text @campus_text "Angriffen erkennt ein Modell, das auf denselben Labordaten trainiert wurde. DoS-Angriffe: **kein einziger**." style=body
+      }
+    }
+    text @frage "**Was hat das Modell im Labor eigentlich gelernt?**" style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
+    text @quelle "Quellen: Engelen et al. (2021), Abschn. I; Jacobs et al. (2022), Abschn. 7.3 und 7.4, Tab. 5. Links: Werte aus der Literatur, rechts: Modell nPrintML" style=caption
+  }
+  notes """
+    - IDS lernt aus Beispielen, ist aber eine Black Box
+    - Links: > 99 % auf CIC-IDS-2017 (mehrere Arbeiten)
+    - Rechts: nPrintML, 12 h echtes Campus-Netz (UCSB)
+    - Nur ca. **jeder 3.** Angriff erkannt, DoS gar nicht
+    - Überleitung: Es hat offenbar **etwas anderes** gelernt als Angriffe
+  """
+}
+
+// ================================================================ Grundlagen
+section "Grundlagen"
+
+slide @shortcut layout=content {
+  fill @title "Was ist ein Shortcut?"
+  column @inhalt within=content gap=32 {
+    row @beispiele h=380 gap=$gap {
+      use @hans panel title="Der kluge Hans" body="Ein Pferd schien Anfang des 20. Jahrhunderts **rechnen zu können**.\n\nTatsächlich reagierte es auf **unbewusste Signale** seines Trainers."
+      use @roentgen panel title="Ein KI-Beispiel" body="Ein Modell für Röntgenbilder soll COVID-19 erkennen. Es achtet aber auf **Textmarkierungen im Bild** statt auf die Lunge.\n\nAuf vielfältigeren Daten stuft es **jeden zweiten Nicht-COVID-Fall** als positiv ein."
+    }
+    text @definition "**Shortcut:** eine Regel, die im Test gut funktioniert, in der Realität aber versagt." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=40
+    text @quelle "Quellen: Geirhos et al. (2020), Abstract; Ye et al. (2025); Lapuschkin et al. (2019); Kauffmann et al. (2025), Tab. 1 und Abb. 3" style=caption
+  }
+  notes """
+    - Hans: reagierte auf **Signale des Trainers**, daher „Clever-Hans-Effekt“
+    - Röntgen (Kauffmann): Ähnlichkeit über **Text im Bild**, nicht über die Lunge
+    - Vielfältigere Daten: Falsch-Positiv-Rate **51 %**
+    - KI genauso: Modell nimmt die **einfachste Lösung**, die auf den Trainingsdaten klappt
+  """
+}
+
+slide @problem layout=content {
+  fill @title "Warum sind Shortcuts ein Problem?"
+  column @inhalt within=content gap=32 {
+    row @gruende h=360 gap=$gap {
+      use @p1 panel title="Im Test unsichtbar" body="Testdaten stammen **aus derselben Quelle** und enthalten dieselbe Abkürzung.\n\nDie Werte sehen **hervorragend** aus."
+      use @p2 panel title="Versagt im Einsatz" body="Im echten Netz fehlt die Abkürzung.\n\nNur noch **1 von 3** Angriffen wird erkannt."
+      use @p3 panel title="Leicht zu umgehen" body="Wer die Abkürzung kennt, ändert **ein Detail** am Angriff.\n\nHeartbleed mit sauber beendeter Verbindung: **kein einziger** erkannt."
+    }
+    text @leitfrage "**Leitfrage:** Welche Shortcuts wurden in ML-basierten IDS nachgewiesen, und worauf gehen sie zurück?" style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=40
+    text @quelle "Quellen: Geirhos et al. (2020), Abschn. 3 und 6.2; Jacobs et al. (2022), Abschn. 7.3 und 7.4, Tab. 4 und 5" style=caption
+  }
+  notes """
+    - Test aus derselben Quelle kann Shortcut und echte Lösung **nicht unterscheiden** (Geirhos)
+    - Einsatz: Campus-Messung von eben
+    - Umgehen: Heartbleed, nur Verbindung geschlossen → 0 von 1.000 erkannt
+    - Bei einem IDS heißt das: **unbemerkte Angriffe** und falsche Sicherheit
+    - Daraus die Leitfrage für heute
+  """
+}
+
+// ================================================================ Datensatz
+section "Datensatz"
+
+slide @datensatz layout=content {
+  fill @title "Der Datensatz CIC-IDS-2017"
+  column @inhalt within=content gap=24 {
+    row @entstehung h=180 gap=96 {
+      column @e1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=24 gap=8 {
+        text @e1_kopf "Testnetz" style=h2 align=left color=$ink
+        text @e1_text "Opfer- und Angreifer-Netz, fünf Tage im Juli 2017" style=body
+      }
+      column @e2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=24 gap=8 {
+        text @e2_kopf "Verkehr erzeugen" style=h2 align=left color=$ink
+        text @e2_text "Normal: simulierte Nutzer\nAngriffe: Tools nach Tagesplan" style=body
+      }
+      column @e3 fill=$step stroke=$border stroke.width=2 radius=32 pad=24 gap=8 {
+        text @e3_kopf "Tabelle erstellen" style=h2 align=left color=$ink
+        text @e3_text "Jede Verbindung wird eine Zeile, ein **Flow**" style=body
+      }
+    }
+    row @unten h=420 gap=$gap {
+      column @flow fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
+        text @flow_kopf "Ein Flow, vereinfacht" style=h2 align=left color=$ink
+        text @flow_text "Über 2,8 Mio. Zeilen mit je über 80 Messwerten" style=body
+        table @flows w=744 style=table cols="1,1,0.6,1.6" {
+          row "**Ziel-Port**" "**Pakete**" "**…**" "**Label**"
+          row "80" "14" "…" "normal"
+          row "22" "22" "…" "SSH-Brute-Force"
+        }
+      }
+      column @begriffe fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
+        text @begriffe_kopf "Begriffe aus dem Paketkopf" style=h2 align=left color=$ink
+        table @kopf w=744 style=table cols="1,3" {
+          row "**Port**" "welcher Dienst, z. B. 22 für SSH"
+          row "**TTL**" "Lebensdauer, Startwert je Betriebssystem"
+          row "**FIN**" "fertig, Ende erst, wenn **beide** FIN senden"
+          row "**RST**" "Verbindung abbrechen oder ablehnen"
+        }
+      }
+    }
+    text @quelle "Quellen: Sharafaldin et al. (2018), Abschn. 3 bis 5; Engelen et al. (2021), Abschn. II und III-A; Jacobs et al. (2022), Abschn. 7.4. Flow-Werte sind ein erfundenes Beispiel." style=caption
+  }
+  arrow @p1 x=@e1.right+16 y=@e1.cy x2=@e2.left-16 y2=@e2.cy stroke=$primary stroke.width=6
+  arrow @p2 x=@e2.right+16 y=@e2.cy x2=@e3.left-16 y2=@e3.cy stroke=$primary stroke.width=6
+  notes """
+    - Meistgenutzter Benchmark, meist **ungeprüft** übernommen
+    - Normalverkehr **simuliert**, Angriffe mit Standard-Tools, meist von Kali Linux
+    - Flow = alle Pakete einer Verbindung als eine Zeile, plus Label
+    - Begriffe rechts kurz erklären, sie kommen gleich wieder
+  """
+}
+
+slide @ursachen layout=content {
+  fill @title "Was begünstigt Shortcuts?"
+  column @inhalt within=content gap=32 {
+    row @faelle h=420 gap=$gap {
+      column @u1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
+        text @u1_kopf "Testnetz" style=h2 align=left color=$ink
+        text @u1_text "Angriffe kommen von außen, meist von Kali Linux. Die **TTL** unterscheidet sich vom Normalverkehr." style=body
+        text @u1_sc "**Gelernt:** „TTL-Wert heißt Angriff“" style=body fill=$step radius=20 pad=20
+      }
+      column @u2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
+        text @u2_kopf "Beschriften" style=h2 align=left color=$ink
+        text @u2_text "Label nur nach **IP und Zeitfenster**. Auch per **RST abgelehnte** Verbindungen heißen „Bot“." style=body
+        text @u2_sc "**Gelernt:** „Abgelehnt heißt Bot“" style=body fill=$step radius=20 pad=20
+      }
+      column @u3 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
+        text @u3_kopf "Aufbereiten" style=h2 align=left color=$ink
+        text @u3_text "Ein Port Scan besteht nur aus **einem Paket**. Echte Angreifer senden ein **RST** hinterher." style=body
+        text @u3_sc "**Gelernt:** „Ein Paket heißt Scan“, echte Scans bleiben unentdeckt" style=body fill=$step radius=20 pad=20
+      }
+    }
+    text @weitere "**Außerdem:** Flows enden schon beim ersten **FIN**, die Reste sind ein Viertel der Daten. Der **Port** verrät Passwort-Angriffe." style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=40
+    text @quelle "Quellen: Jacobs et al. (2022), Abschn. 2.1, 7.3 und 7.4; Engelen et al. (2021), Abschn. III und IV-B" style=caption
+  }
+  notes """
+    - Grundproblem: echte Netzdaten privat → Testnetze
+    - Testnetz: Kali TTL 64, Windows 128 → TTL trennt normal und Angriff fast allein
+    - Bot: 2 von 3 Verbindungen abgelehnt, trotzdem „Bot“ → Modell erkennt RST statt Bot
+    - Port Scan (nPrintML-Fassung): nur ein SYN; echte Angreifer schicken RST hinterher
+    - **Gemeinsam:** Merkmale ohne Bezug zum Angriff verraten das Label
+  """
+}
+
+slide @metriken layout=content {
+  fill @title "Sind Metriken noch aussagekräftig?"
+  column @inhalt within=content gap=32 {
+    row @sichten h=420 gap=$gap {
+      column @m1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
+        text @m1_kopf "Gesamt gegen pro Klasse" style=h2 align=left color=$ink
+        table @f1werte w=744 style=table cols="2.2,1" {
+          row "**Alle zusammen**" "**99 %**"
+          row "Bot" "60 %"
+          row "Web-Angriff XSS" "18 %"
+          row "SQL-Injection" "11 %"
+        }
+      }
+      column @m2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
+        text @m2_kopf "Sehr ungleich verteilt" style=h2 align=left color=$ink
+        text @m2_zahl "80 %" style=title size=88 color=$primary
+        text @m2_text "der Daten sind normaler Verkehr.\n\nManche Angriffe kommen nur **11-mal** vor." style=body
+      }
+    }
+    text @antwort "**Antwort:** Nur eingeschränkt. Werte pro Klasse zeigen, **dass** etwas nicht stimmt, aber nicht **was**." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=40
+    text @quelle "Quellen: Engelen et al. (2021), Tab. I und II (F1-Werte eines Random Forest); Arp et al. (2022), Abschn. 2 (P7, P8)" style=caption
+  }
+  notes """
+    - Random Forest (Engelen): gesamt 0,99, Bot 0,60
+    - Durchschnitt wird von der großen Klasse „normal“ getragen
+    - Nach Korrektur der Datenfehler: gesamt **weiter 0,99**, Klassen ändern sich stark
+    - Arp: falsche Metriken und Base Rate Fallacy sind verbreitet
+  """
+}
+
+// ================================================================ Fazit
+section "Fazit"
+
+slide @fazit layout=content {
+  fill @title "Fazit & Ausblick"
+  column @inhalt within=content gap=32 {
+    text @kern "**Antwort auf die Leitfrage:** Nachgewiesen sind Shortcuts über TTL, Ports, Paketanzahl und Labelfehler. Sie entstehen **bei der Datenerzeugung**." style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=40
+    row @gruende h=230 gap=$gap {
+      use @g1 panel title="Metriken reichen nicht" body="Sie zeigen, **dass** etwas nicht stimmt, aber nicht **was**"
+      use @g2 panel title="Löschen hilft nicht" body="Streicht man verdächtige Spalten, findet das Modell **den nächsten Shortcut**"
+      use @g3 panel title="Von Hand dauert" body="Engelen et al. prüften **jeden Schritt** der Datenerzeugung"
+    }
+    text @frage "**Offene Frage:** Lassen sich Clever-Hans-Effekte in IDS mit **XAI** aufdecken?\n**Abschlusspräsentation:** Methoden, die zeigen, worauf ein Modell achtet" style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=40
+    text @quelle "Quellen: Jacobs et al. (2022), Abschn. 3, 7.2 und 7.4; Engelen et al. (2021), Abschn. III und V" style=caption
+  }
+  notes """
+    - Löschen: ohne TTL trennt nPrintML weiter mit TCP-Optionen (F1 0,99)
+    - Von Hand: für jeden Datensatz neu, auch CSE-CIC-IDS2018 fehlerhaft
+    - Kein Shortcut gefunden ≠ Modell vertrauenswürdig
+    - Ausblick: XAI zeigt, **worauf** ein Modell achtet
+  """
+}
+
+// ================================================================ Quellen (Backup)
+section "Quellen"
+
+slide @quellen layout=content {
+  fill @title "Quellen"
+  list @literatur within=content style=body size=20 bullet=none line=1.35 fill=$panel stroke=$border stroke.width=2 pad=36 {
+    item "**Arp, D. et al. (2022).** Dos and Don’ts of Machine Learning in Computer Security. *USENIX Security Symposium*, 3971–3988."
+    item "**Engelen, G., Rimmer, V. & Joosen, W. (2021).** Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case Study. *IEEE Security and Privacy Workshops*, 7–12."
+    item "**Geirhos, R. et al. (2020).** Shortcut learning in deep neural networks. *Nature Machine Intelligence* 2, 665–673."
+    item "**Jacobs, A. S. et al. (2022).** AI/ML for Network Security: The Emperor has no Clothes. *ACM CCS*, 1537–1551."
+    item "**Kauffmann, J. et al. (2025).** Explainable AI reveals Clever Hans effects in unsupervised learning models. *Nature Machine Intelligence* 7, 412–422."
+    item "**Lapuschkin, S. et al. (2019).** Unmasking Clever Hans predictors and assessing what machines really learn. *Nature Communications* 10, 1096."
+    item "**Sharafaldin, I., Habibi Lashkari, A. & Ghorbani, A. A. (2018).** Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization. *ICISSP*, 108–116."
+    item "**Ye, W. et al. (2025).** The Clever Hans Mirage: A Comprehensive Survey on Spurious Correlations in Machine Learning. Preprint, arXiv."
+  }
+}

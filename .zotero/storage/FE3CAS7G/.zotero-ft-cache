@@ -1,0 +1,71 @@
+Skip to main content
+Computer Science > Machine Learning
+[Submitted on 15 Mar 2019]
+GEE: A Gradient-based Explainable Variational Autoencoder for Network Anomaly Detection
+Quoc Phong Nguyen, Kar Wai Lim, Dinil Mon Divakaran, Kian Hsiang Low, Mun Choon Chan
+This paper looks into the problem of detecting network anomalies by analyzing NetFlow records. While many previous works have used statistical models and machine learning techniques in a supervised way, such solutions have the limitations that they require large amount of labeled data for training and are unlikely to detect zero-day attacks. Existing anomaly detection solutions also do not provide an easy way to explain or identify attacks in the anomalous traffic. To address these limitations, we develop and present GEE, a framework for detecting and explaining anomalies in network traffic. GEE comprises of two components: (i) Variational Autoencoder (VAE) - an unsupervised deep-learning technique for detecting anomalies, and (ii) a gradient-based fingerprinting technique for explaining anomalies. Evaluation of GEE on the recent UGR dataset demonstrates that our approach is effective in detecting different anomalies as well as identifying fingerprints that are good representations of these various attacks.
+Comments:	to appear in 2019 IEEE Conference on Communications and Network Security (CNS)
+Subjects:	Machine Learning (cs.LG); Machine Learning (stat.ML)
+Cite as:	arXiv:1903.06661 [cs.LG]
+ 	(or arXiv:1903.06661v1 [cs.LG] for this version)
+ 	
+https://doi.org/10.48550/arXiv.1903.06661
+Focus to learn more
+Submission history
+From: Kar Wai Lim [view email]
+[v1] Fri, 15 Mar 2019 16:58:34 UTC (2,394 KB)
+
+Access Paper:
+View PDFHTML (experimental)TeX Source
+view license
+Current browse context: cs.LG
+< prev next >
+
+newrecent2019-03
+Change to browse by: cs stat stat.ML
+References & Citations
+NASA ADS
+Google Scholar
+Semantic Scholar
+DBLP - CS Bibliography
+listing | bibtex
+Quoc Phong Nguyen
+Kar Wai Lim
+Dinil Mon Divakaran
+Kian Hsiang Low
+Mun Choon Chan
+Export BibTeX Citation
+Bookmark
+Bibliographic Tools
+Bibliographic and Citation Tools
+Bibliographic Explorer Toggle
+Bibliographic Explorer (What is the Explorer?)
+Connected Papers Toggle
+Connected Papers (What is Connected Papers?)
+Litmaps Toggle
+Litmaps (What is Litmaps?)
+scite.ai Toggle
+scite Smart Citations (What are Smart Citations?)
+Code, Data, Media
+Demos
+Related Papers
+About arXivLabs
+Which authors of this paper are endorsers? | Disable MathJax (What is MathJax?)
+We gratefully acknowledge support from our major funders, member institutions, and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)
+Major funding support from
