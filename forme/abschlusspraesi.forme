@@ -1,19 +1,21 @@
 deck "Clever-Hans-Effekte in IDS mit XAI aufdecken"
 theme "./theme.forme"
 
-// Abschlusspräsentation (ca. 20 min, 11 Inhaltsfolien + Titel, Schluss, Quellen als Backup)
-// Die Zwischenpräsi wird vorausgesetzt (mit dem Betreuer abgesprochen), Rückblick nur auf Folie 2.
-// Roter Faden: Problem (FF1) → Werkzeug (FF2) → Vertrauen (FF3) → Übertragung (Leitfrage)
-// Folie „Aufbau“ nur für Termin 4 (Gliederung der Abschlusspräsi), danach hidden=true setzen.
-// Keine Demo: Die Arbeit ist rein literaturbasiert.
+// Abschlusspräsentation, Variante A „Tiefe in der Methode“ (ca. 20 min, 11 Inhaltsfolien)
+// Die Zwischenpräsi wird vorausgesetzt (mit dem Betreuer abgesprochen), Rückblick nur auf einer Folie.
+// Roter Faden: distanzbasierte Detektoren → wie LRP ihren Score zerlegt → D2Neighbors im Basispaper
+//              → dieselbe Rechnung auf Flow-Merkmalen → Grenzen → Fazit
+// Bewusst weggelassen (steht in der Ausarbeitung): XAI-Überblick, CLIP/SimCLR-Befunde,
+// Kriterien für verlässliche Erklärungen (FF3). Keine Folie verweist darauf.
+// Folie „Aufbau“ nur für Termin 4, danach hidden=true setzen. Vorversion: abschlusspraesi_v1.forme
 
 slide @titel layout=title {
   fill @title "Clever-Hans-Effekte in IDS mit XAI aufdecken"
   fill @author "Florian Kaiser"
   text @untertitel "Abschlusspräsentation" style=lead color=$primary x=152 y=@title.bottom+16 w=1152
   notes """
-    - Zwischenpräsi: das **Problem**, Shortcuts in ML-basierten IDS
-    - Heute: wie man sie mit XAI aufdeckt, auch **ohne Labels**
+    - Zwischenpräsi: Shortcuts in ML-basierten IDS und woher sie kommen
+    - Heute: wie man sie in Modellen **ohne Labels** sichtbar macht, und zwar im Detail an einem Verfahren
   """
 }
 
@@ -23,32 +25,27 @@ section "Termin 4"
 slide @aufbau layout=content {
   fill @title "Aufbau der Abschlusspräsentation"
   column @inhalt within=content gap=24 {
-    row @balken h=64 gap=6 {
-      text @z1 "Rückblick" span=1.25 size=18 fill=$panel stroke=$border stroke.width=2 radius=16 align=center valign=middle
-      text @z2 "Grundlagen" span=3.75 size=18 fill=$panel stroke=$border stroke.width=2 radius=16 align=center valign=middle
-      text @z3 "FF1" span=1.75 size=18 fill=$step radius=16 align=center valign=middle color=$primary
-      text @z4 "FF2: Basispaper" span=5.75 size=18 fill=$step radius=16 align=center valign=middle color=$primary
-      text @z5 "FF3" span=2 size=18 fill=$step radius=16 align=center valign=middle color=$primary
-      text @z6 "Leitfrage" span=4.25 size=18 fill=$step radius=16 align=center valign=middle color=$primary
-      text @z7 "Fazit" span=1.25 size=18 fill=$panel stroke=$border stroke.width=2 radius=16 align=center valign=middle
+    table @plan style=table size=19 pad=10 cols="2.9,5.2,0.8" header.fill=$step stripe=$panel border=$border {
+      row "**Folie**" "**Kern**" "**Zeit**"
+      row "Rückblick und Leitfrage" "Shortcuts aus der Zwischenpräsi, Leitfrage" "1:00"
+      row "Distanzbasierte Anomaliedetektoren" "Score als Abstand zum Normalverkehr (kNN)" "1:45"
+      row "Bisher an überwachten Modellen gezeigt" "Trustee und Feature Importance in einem Satz, warum das nicht reicht" "1:30"
+      row "LRP: Relevanz rückwärts verteilen" "Prinzip und Erhaltung der Relevanz" "2:00"
+      row "LRP für einen Distanz-Detektor" "Neuralisierung, zwei Schritte mit Formel" "2:15"
+      row "D2Neighbors: Erklären und Verdacht" "Virtuelle Schicht, Relevanz nach Frequenzen" "2:00"
+      row "D2Neighbors: Bestätigen und Beheben" "Resize-Eingriff, Blur-Schicht, Ursache im Modell" "1:45"
+      row "Dieselbe Rechnung auf Flow-Merkmalen" "Rechenbeispiel mit drei Merkmalen, roh und standardisiert" "2:15"
+      row "Wo Daten und Modell zusammenkommen" "Konstantes Merkmal trifft auf Distanz, Übertragung der vier Schritte" "2:00"
+      row "Grenzen" "Bestätigung, korrelierte Merkmale, Erklärung allein reicht nicht" "1:45"
+      row "Fazit und Ausblick" "Antwort auf die Leitfrage, empirischer Test" "1:15"
     }
-    table @plan style=table size=19 pad=10 cols="1.5,2.6,4.2,1.1,0.8" header.fill=$step stripe=$panel border=$border {
-      row "**Teil**" "**Folien**" "**Inhalt**" "**Frage**" "**Zeit**"
-      row "Rückblick" "Rückblick und Leitfrage" "Zwischenpräsi auf einer Folie, Leitfrage, FF1 bis FF3" "–" "1:15"
-      row "Grundlagen" "Anomaliebasierte IDS, XAI-Werkzeugkasten" "Score und Schwelle, distanz- und rekonstruktionsbasiert; Feature Importance, SHAP, Surrogat, LRP" "–" "3:45"
-      row "Überwachte IDS" "So wurden die IDS-Shortcuts gefunden" "Trustee, Feature Importance, Grenze ohne Labels" "FF1" "1:45"
-      row "Basispaper" "LRP, Befunde, Vier Schritte" "Neuralisierung, virtuelle Schicht, BiLRP; Befunde; Erklären bis Beheben" "FF2" "5:45"
-      row "Vertrauen" "Kann man der Erklärung trauen?" "Kriterien nach Maseno et al., was ohne Labels prüfbar ist" "FF3" "2:00"
-      row "Übertragung" "Vom Bild zum Netz, Hürden und Diskussion" "Vier Schritte auf IDS übertragen, Daten oder Modell als Ursache" "Leitfrage" "4:15"
-      row "Fazit" "Fazit und Ausblick" "Antwort auf die Leitfrage, empirischer Test als Ausblick" "Leitfrage" "1:15"
-    }
-    text @rahmen "Die Zwischenpräsi wird **vorausgesetzt**, alles ab den Grundlagen ist neu. **Keine Demo:** Die Arbeit ist rein literaturbasiert, ein eigenes Experiment gehört in den Ausblick." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=28
+    text @rahmen "**Tiefe statt Breite:** ein Verfahren im Detail, an einem Fall aus dem Basispaper und an einem Rechenbeispiel. XAI-Überblick und Kriterien für Erklärungen stehen nur in der Ausarbeitung. **Keine Demo**, die Arbeit ist literaturbasiert." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=28
   }
   notes """
-    - Nur für Termin 4, in der Abschlusspräsi ausgeblendet (hidden=true)
-    - 11 Inhaltsfolien, ca. 20 min; „Was das Basispaper findet“ lässt sich bei Zeitnot in „Vier Schritte“ einbauen
-    - Aufbau folgt dem roten Faden der Ausarbeitung: FF1 → FF2 → FF3 → Leitfrage
-    - Frage an den Betreuer: Passt die Gewichtung, knapp 6 min für das Basispaper?
+    - Nur für Termin 4, in der Abschlusspräsi ausgeblendet
+    - Gegenüber dem ersten Entwurf: weniger Themen, dafür LRP bis zur Formel und ein eigenes Rechenbeispiel
+    - Lücken sind bewusst gewählt und werden in der Präsi nicht vorausgesetzt
+    - Frage an den Betreuer: Passt diese Tiefe, oder lieber mehr Überblick?
   """
 }
 
@@ -57,7 +54,7 @@ section "Rückblick"
 
 slide @rueckblick layout=content {
   fill @title "Rückblick und Leitfrage"
-  column @inhalt within=content gap=24 {
+  column @inhalt within=content gap=28 {
     row @kurz gap=$gap {
       column @r1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=12 {
         text @r1_kopf "Im Labor top, im Netz ein Flop" style=h2 align=left color=$ink
@@ -69,141 +66,120 @@ slide @rueckblick layout=content {
       }
     }
     text @leitfrage "**Leitfrage:** Inwieweit eignen sich XAI-Methoden, um Clever-Hans-Effekte in *anomaliebasierten* IDS aufzudecken?" style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
-    row @ffs gap=$gap {
-      column @ff1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=12 {
-        text @ffn1 "FF1" fill=$step radius=28 w=96 h=56 size=26 align=center valign=middle color=$primary
-        text @fft1 "Welche Shortcuts sind in IDS belegt, und woher kommen sie?" size=22
-      }
-      column @ff2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=12 {
-        text @ffn2 "FF2" fill=$step radius=28 w=96 h=56 size=26 align=center valign=middle color=$primary
-        text @fft2 "Wie decken Kauffmann et al. Clever-Hans-Effekte ohne Labels auf?" size=22
-      }
-      column @ff3 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=12 {
-        text @ffn3 "FF3" fill=$step radius=28 w=96 h=56 size=26 align=center valign=middle color=$primary
-        text @fft3 "Wann ist eine Erklärung ein verlässlicher Hinweis auf einen Clever-Hans-Effekt?" size=22
-      }
-    }
+    text @heute "**Heute:** ein Verfahren im Detail. Wie zerlegt man den Score eines Anomaliedetektors, und was zeigt das auf Netzwerkdaten?" style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=32
     text @quelle "Quellen: Jacobs et al. (2022), Abschn. 7.3 und 7.4; Engelen et al. (2021), Abschn. IV-B" style=caption
   }
   notes """
     - Kurz zur Erinnerung, Details in der Zwischenpräsi
     - > 99 %: Literaturwerte; jeder dritte: nPrintML im Campus-Netz der UCSB (andere Modelle)
     - Shortcuts kommen aus der **Datenerzeugung**: Testnetz, Labeling, Flow-Bildung
-    - Gefunden wurden sie mit XAI, aber an **überwachten** Modellen (Folie 5)
-    - Leitfrage deshalb auf **anomaliebasierte** IDS eingegrenzt, da ist es offen
-    - FF1 = Problem, FF2 = Werkzeug, FF3 = Vertrauen
+    - Leitfrage auf **anomaliebasierte** IDS eingegrenzt: lernen ohne Angriffslabels
+    - Heute bewusst nicht alles aus der Arbeit, sondern ein Verfahren gründlich
   """
 }
 
 // ================================================================ Grundlagen
 section "Grundlagen"
 
-slide @anomalie layout=content {
-  fill @title "Anomaliebasierte IDS"
-  column @inhalt within=content gap=24 {
-    row @ablauf h=150 gap=80 {
-      column @a1 fill=$panel stroke=$border stroke.width=2 radius=28 pad=20 gap=6 {
-        text @a1_kopf "Training" style=h2 align=left color=$ink size=28
-        text @a1_text "nur normaler Verkehr, keine Labels" size=21
-      }
-      column @a2 fill=$panel stroke=$border stroke.width=2 radius=28 pad=20 gap=6 {
-        text @a2_kopf "Profil" style=h2 align=left color=$ink size=28
-        text @a2_text "Modell lernt, wie normal aussieht" size=21
-      }
-      column @a3 fill=$panel stroke=$border stroke.width=2 radius=28 pad=20 gap=6 {
-        text @a3_kopf "Score" style=h2 align=left color=$ink size=28
-        text @a3_text "Wie stark weicht ein neuer Flow ab?" size=21
-      }
-      column @a4 fill=$step stroke=$border stroke.width=2 radius=28 pad=20 gap=6 {
-        text @a4_kopf "Alarm" style=h2 align=left color=$ink size=28
-        text @a4_text "Score liegt über der Schwelle" size=21
-      }
+slide @detektor layout=content {
+  fill @title "Distanzbasierte Anomaliedetektoren"
+  rect @karte x=$margin y=$content.y w=800 h=600 radius=32 fill=$panel stroke=$border stroke.width=2
+  text @karte_kopf "Ein Flow als Punkt" style=h2 align=left color=$ink x=($margin+32) y=($content.y+28) w=736
+  text @achse1 "Merkmal 1" style=caption x=600 y=820 w=280 align=right
+  text @achse2 "Merkmal 2" style=caption x=($margin+32) y=360 w=200
+  line @nbl0 x=800 y=390 x2=500 y2=518 stroke=#DC2626 stroke.width=3
+  line @nbl1 x=800 y=390 x2=543 y2=614 stroke=#DC2626 stroke.width=3
+  line @nbl2 x=800 y=390 x2=506 y2=565 stroke=#DC2626 stroke.width=3
+  line @nal0 x=500 y=640 x2=505 y2=627 stroke=$primary stroke.width=3
+  line @nal1 x=500 y=640 x2=492 y2=622 stroke=$primary stroke.width=3
+  line @nal2 x=500 y=640 x2=509 y2=666 stroke=$primary stroke.width=3
+  ellipse @pt0 x=441 y=617 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt1 x=443 y=572 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt2 x=394 y=577 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt3 x=537 y=612 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt4 x=532 y=603 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt5 x=487 y=599 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt6 x=342 y=636 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt7 x=494 y=616 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt8 x=341 y=493 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt9 x=397 y=563 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt10 x=480 y=586 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt11 x=495 y=554 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt12 x=481 y=611 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt13 x=413 y=683 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt14 x=498 y=655 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt15 x=416 y=548 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt16 x=435 y=583 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt17 x=503 y=603 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt18 x=428 y=536 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt19 x=423 y=656 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt20 x=402 y=602 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt21 x=489 y=507 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt22 x=462 y=661 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt23 x=318 y=571 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt24 x=452 y=544 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @pt25 x=494 y=586 w=22 h=22 fill=#C5B4D4 stroke=#9F86B8 stroke.width=2
+  ellipse @ptB x=784 y=374 w=32 h=32 fill=#DC2626
+  ellipse @ptA x=484 y=624 w=32 h=32 fill=$primary
+  text @lab_b "weit weg: **hoher Score**" size=21 color=#DC2626 x=540 y=330 w=330 align=right
+  text @lab_a "nah dran: **niedriger Score**" size=21 color=$primary x=600 y=628 w=310
+  text @lab_n "normaler Verkehr (Training)" style=caption x=($margin+32) y=820 w=400
+  column @rechts x=976 y=$content.y w=816 gap=20 {
+    column @k1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=10 {
+      text @k1_kopf "Training ohne Labels" style=h2 align=left color=$ink size=30
+      text @k1_text "Das Modell merkt sich nur **normalen Verkehr**. Beispiele für Angriffe braucht es nicht." size=22
     }
-    row @arten gap=$gap {
-      column @d1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=12 {
-        text @d1_kopf "Distanzbasiert" style=h2 align=left color=$ink
-        text @d1_text "Score ist der **Abstand** zu den ähnlichsten normalen Beispielen, z. B. **kNN**. Beispiele für Angriffe braucht das Modell nicht." style=body
-      }
-      column @d2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=12 {
-        text @d2_kopf "Rekonstruktionsbasiert" style=h2 align=left color=$ink
-        text @d2_text "Ein **Autoencoder** lernt, normalen Verkehr nachzubauen. Score ist der **Rekonstruktionsfehler**, z. B. bei **Kitsune**." style=body
-      }
+    column @k2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=10 {
+      text @k2_kopf "Score" style=h2 align=left color=$ink size=30
+      text @k2_text "**Abstand** eines neuen Flows zu den nächsten normalen Flows, als weiches Minimum über alle Abstände (kNN, im Basispaper D2Neighbors)." size=22
     }
-    text @mirai "**Auch hier verraten die Daten zu viel:** Im Mirai-Datensatz von Kitsune erkennt schon eine Schwelle auf die **Paketrate** die Infektion (AUC 0,998, Kitsune 0,968)." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
-    text @quelle "Quellen: Mirsky et al. (2018); Kauffmann et al. (2025), Methods; Arp et al. (2022), Abschn. 4.4" style=caption
+    column @k3 fill=$step stroke=$border stroke.width=2 radius=32 pad=28 gap=10 {
+      text @k3_kopf "Alarm" style=h2 align=left color=$ink size=30
+      text @k3_text "Liegt der Score über einer **Schwelle**, meldet das IDS eine Anomalie." size=22
+    }
   }
-  arrow @p1 x=@a1.right+12 y=@a1.cy x2=@a2.left-12 y2=@a2.cy stroke=$primary stroke.width=6
-  arrow @p2 x=@a2.right+12 y=@a2.cy x2=@a3.left-12 y2=@a3.cy stroke=$primary stroke.width=6
-  arrow @p3 x=@a3.right+12 y=@a3.cy x2=@a4.left-12 y2=@a4.cy stroke=$primary stroke.width=6
+  text @quelle "Quellen: Kauffmann et al. (2025), Methods; Mirsky et al. (2018). Punkte schematisch" style=caption x=$margin y=($content.y+624) w=$content.w
   notes """
-    - Überwacht: lernt Angriffe aus Beispielen, erkennt nur bekannte Klassen
-    - Anomaliebasiert: lernt nur „normal“, meldet Abweichungen, auch **unbekannte** Angriffe
-    - Distanzbasiert: Vorteil, keine repräsentativen Angriffe nötig (Kauffmann)
-    - Kitsune: Ensemble aus Autoencodern, Score = Rekonstruktionsfehler (RMSE)
-    - Mirai (Arp): Angriff im Labor „overly conspicuous“, Benign-Verkehr endet bei Angriffsbeginn
-    - Überlegung: Was im Trainingsverkehr immer gleich ist (z. B. eine TTL), gilt als normal. Jede Abweichung davon wird verdächtig, auch wenn sie harmlos ist
+    - Jeder Flow ist ein Punkt im Raum seiner Merkmale (Dauer, Pakete, Bytes, Header-Felder …)
+    - Rot: weit weg vom Normalverkehr → hoher Score → Alarm
+    - Distanzen sind beliebt, weil sie keine repräsentativen Angriffe brauchen (Kauffmann)
+    - Andere Bauart: Autoencoder wie Kitsune, Score = Rekonstruktionsfehler. Heute nur distanzbasiert
+    - Frage für den Rest: **Welche Merkmale** machen den Abstand groß?
   """
 }
 
-slide @werkzeuge layout=content {
-  fill @title "Der XAI-Werkzeugkasten"
-  column @inhalt within=content gap=24 {
-    text @idee "XAI-Methoden zeigen, **welche Merkmale** eine Entscheidung beeinflusst haben. **Lokal** erklärt eine einzelne Entscheidung, **global** das ganze Modell." style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=32
-    table @verfahren style=table size=22 cols="1.6,4.2,1,2.4" header.fill=$step stripe=$panel border=$border {
-      row "**Verfahren**" "**Idee**" "**Reichweite**" "**In IDS genutzt von**"
-      row "**Feature Importance**" "Wie stark hängt die Leistung von einem Merkmal ab? Z. B. das Merkmal mischen und den Verlust messen" "global" "Engelen et al., Maseno et al."
-      row "**SHAP**" "Verteilt eine Vorhersage fair auf die Merkmale (Shapley-Werte aus der Spieltheorie)" "lokal" "Maseno et al., Antwarg et al. (Autoencoder)"
-      row "**Surrogat-Modell**" "Ein einfaches Modell ahmt das Black-Box-Modell nach, z. B. ein Entscheidungsbaum" "global" "Jacobs et al. (Trustee)"
-      row "**LRP**" "Verteilt die Vorhersage Schicht für Schicht zurück auf die Eingabe" "lokal" "Basispaper (Bilder)"
-    }
-    text @quelle "Quellen: Lundberg & Lee (2017); Bach et al. (2015); Jacobs et al. (2022); Engelen et al. (2021); Maseno et al. (2026); Antwarg et al. (2020)" style=caption
-  }
-  notes """
-    - Alle hier **post-hoc**: erklären ein fertig trainiertes Modell
-    - Feature Importance: im Random Forest eingebaut oder per Permutation; braucht eine **Leistungskennzahl**
-    - SHAP: modellagnostisch, braucht nur Ein- und Ausgaben, geht deshalb auch für Autoencoder (Antwarg)
-    - Surrogat: nur so gut wie seine Fidelity, also wie genau es das Original trifft
-    - LRP: braucht die Struktur des Modells, dafür genau und schnell
-  """
-}
+// ================================================================ Überwachte IDS
+section "Bisherige Belege"
 
-// ================================================================ FF1
-section "Überwachte IDS"
-
-slide @gefunden layout=content {
-  fill @title "So wurden die IDS-Shortcuts gefunden"
+slide @bisher layout=content {
+  fill @title "Bisher an überwachten Modellen gezeigt"
   column @inhalt within=content gap=24 {
     row @faelle gap=$gap {
       column @tr fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
         text @tr_kopf "Trustee (Jacobs et al.)" style=h2 align=left color=$ink
-        text @tr_text "Ein **Entscheidungsbaum** ahmt das Modell nach. Er muss dessen Entscheidungen genau treffen (Fidelity) und wird auf die wichtigsten Äste gekürzt." style=body
+        text @tr_text "Ein **Entscheidungsbaum** ahmt das Modell nach. An ihm lässt sich ablesen, wonach das Modell entscheidet." style=body
         text @tr_fund "**Fund:** nPrintML trennt normal und Angriff über Bits der **TTL**" style=body fill=$step radius=20 pad=20
       }
       column @fi fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
         text @fi_kopf "Feature Importance (Engelen et al.)" style=h2 align=left color=$ink
-        text @fi_text "Welche Merkmale nutzt der Random Forest am stärksten? Die Autoren empfehlen das als **Sanity Check** für jedes Modell." style=body
+        text @fi_text "Misst, welche Merkmale der Random Forest am **stärksten nutzt**." style=body
         text @fi_fund "**Fund:** Bot wird an **RST-Paketen** erkannt, also an abgelehnten Verbindungen" style=body fill=$step radius=20 pad=20
       }
     }
-    row @lehren gap=$gap {
-      text @l1 "**Entfernen hilft nicht:** Ohne TTL trennt nPrintML über TCP-Optionen, weiter mit F1 0,99." style=body fill=$panel stroke=$border stroke.width=2 radius=32 pad=28
-      text @l2 "**Kein Fund ist kein Beweis:** Ein Modell ohne gefundenen Shortcut ist nicht automatisch vertrauenswürdig." style=body fill=$panel stroke=$border stroke.width=2 radius=32 pad=28
-    }
-    text @grenze "**Grenze:** Beide erklären eine **Klassengrenze** zwischen normal und Angriff. Anomaliebasierte IDS lernen ohne Angriffslabels, diese Grenze fehlt." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
-    text @quelle "Quellen: Jacobs et al. (2022), Abschn. 3, 7.4 und Abb. 6; Engelen et al. (2021), Abschn. III-D und IV-B" style=caption
+    text @warum "**Für Anomaliedetektoren** wollen wir den **Score selbst** zerlegen: Welches Merkmal trägt wie viel zum Abstand bei? Ein nachgebauter Baum nähert den Score nur an, Feature Importance braucht Labels für die Leistung." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
+    text @quelle "Quellen: Jacobs et al. (2022), Abschn. 3 und 7.4; Engelen et al. (2021), Abschn. III-D und IV-B" style=caption
   }
   notes """
-    - Damit ist FF1 für **überwachte** IDS beantwortet: Shortcuts belegt, gefunden mit XAI
-    - Trustee: globaler Baum, Top-k-Pruning, Stabilität über mehrere Läufe
-    - TTL: Kali Linux 64, Windows 8.1 128, Angreifer außerhalb des Netzes
-    - Bot: 2 von 3 Verbindungen zum Botnet-Server abgelehnt, trotzdem „Bot“ gelabelt
-    - Nach Entfernen von TTL und weiteren Feldern: nächster Shortcut (Curse of Dimensionality, 4.480 Bits)
-    - Überleitung: Wie erklärt man ein Modell, das nur „normal“ kennt? → Basispaper
+    - Damit ist offen, wie TTL und Bot aus der Zwischenpräsi gefunden wurden
+    - Trustee: globaler Baum mit hoher Fidelity (trifft die Entscheidungen des Modells), auf wichtige Äste gekürzt
+    - Feature Importance: Engelen empfehlen sie als Sanity Check für jedes Modell
+    - Beides an **überwachten** Modellen. Trustee bräuchte keine Labels, aber der Baum ist nur eine Näherung
+    - Rückfrage „Warum nicht Trustee auf Kitsune?“: Baum nähert den Score an, Fidelity muss man zusätzlich prüfen; LRP zerlegt ihn exakt
   """
 }
 
-// ================================================================ FF2
-section "Basispaper"
+// ================================================================ Methode
+section "Methode"
 
 slide @lrp layout=content {
   fill @title "LRP: Relevanz rückwärts verteilen"
@@ -242,201 +218,209 @@ slide @lrp layout=content {
   ellipse @n21 x=634 y=624 w=52 h=52 fill=#FFFFFF stroke=$tower stroke.width=3
   ellipse @n30 x=814 y=579 w=52 h=52 fill=$primary
   arrow @rueck x=840 y=800 x2=260 y2=800 stroke=$primary stroke.width=6
-  text @rueck_text "Die Relevanz fließt zurück und bleibt dabei **erhalten**" style=caption x=200 y=816 w=700 align=center
+  text @rueck_text "Relevanz fließt vom Score zurück zu den Merkmalen" style=caption x=200 y=816 w=700 align=center
   column @rechts x=976 y=$content.y w=816 gap=20 {
     column @k1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=10 {
-      text @k1_kopf "Anomaliemodelle neuralisieren" style=h2 align=left color=$ink size=30
-      text @k1_text "D2Neighbors wird als Netz geschrieben: eine **Distanzschicht** und ein **Soft-Min-Pooling**. Mit passenden LRP-Regeln lässt sich dann der **Anomalie-Score** erklären." size=22
+      text @k1_kopf "Rückwärts, Schicht für Schicht" style=h2 align=left color=$ink size=30
+      text @k1_text "Jedes Neuron gibt seine Relevanz an die Neuronen davor weiter, **anteilig nach ihrem Beitrag**." size=22
     }
     column @k2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=10 {
-      text @k2_kopf "Virtuelle Schicht" style=h2 align=left color=$ink size=30
-      text @k2_text "Eine eingefügte **DCT** und ihre Umkehrung ändern die Vorhersage nicht. Die Relevanz lässt sich so auch nach **Frequenzen** ablesen." size=22
+      text @k2_kopf "Nichts geht verloren" style=h2 align=left color=$ink size=30
+      text @k2_text "Die Relevanz aller Merkmale ergibt zusammen wieder den **Score**. Jedes Merkmal bekommt seinen Anteil." size=22
     }
     column @k3 fill=$step stroke=$border stroke.width=2 radius=32 pad=28 gap=10 {
-      text @k3_kopf "Ähnlichkeiten erklären" style=h2 align=left color=$ink size=30
-      text @k3_text "**BiLRP** zerlegt die Ähnlichkeit zweier Eingaben auf **Paare** von Merkmalen." size=22
+      text @k3_kopf "Ergebnis" style=h2 align=left color=$ink size=30
+      text @k3_text "Eine **Heatmap**: Bei Bildern pro Pixel, bei Flows pro Merkmal." size=22
     }
   }
-  text @quelle "Quellen: Bach et al. (2015); Kauffmann et al. (2020); Kauffmann et al. (2025), Methods; Vielhaben et al. (2024)" style=caption x=$margin y=($content.y+624) w=$content.w
+  text @quelle "Quellen: Bach et al. (2015); Lapuschkin et al. (2019)" style=caption x=$margin y=($content.y+624) w=$content.w
   notes """
-    - LRP: Score wird Schicht für Schicht auf die Neuronen davor verteilt, bis zur Eingabe
-    - Summe der Relevanz bleibt gleich → Heatmap über die Merkmale
-    - Problem: kNN oder One-Class-Modelle sind kein Netz → **Neuralisierung** (Kauffmann 2020)
-    - D2Neighbors: Score = weiches Minimum der Abstände zu den Trainingsdaten
-    - Virtuelle Schicht: DCT und inverse DCT, Methode aus Vielhaben (2024) für Zeitreihen
-    - BiLRP für Representation Learning (CLIP, SimCLR), dort gibt es Ähnlichkeit statt Score
+    - LRP = Layer-wise Relevance Propagation
+    - Grundregel: Relevanz wird nach dem Beitrag a_i · w_ij der Neuronen davor aufgeteilt
+    - Erhaltung: Summe der Relevanz bleibt in jeder Schicht gleich
+    - Dunkle Punkte links = Merkmale mit hoher Relevanz
+    - Problem: ein kNN-Detektor ist kein neuronales Netz. Nächste Folie
   """
 }
 
-slide @befunde layout=content {
-  fill @title "Was das Basispaper findet"
-  column @inhalt within=content gap=28 {
-    row @faelle h=300 gap=$gap {
-      column @b1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
-        text @b1_kopf "Röntgenbilder" style=h2 align=left color=$ink
-        text @b1_text "PubMedCLIP misst Ähnlichkeit über **Textmarkierungen** im Bild. Ein Klassifikator darauf hat auf dem schwierigen Teil eine Falsch-Positiv-Rate von **51 %**." style=body
-      }
-      column @b2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
-        text @b2_kopf "Fotos" style=h2 align=left color=$ink
-        text @b2_text "CLIP reagiert auf **Text-Logos**. Steht auf jedem Lkw-Bild ein Logo, fällt die Genauigkeit von 84,7 auf **80,3 %**. SimCLR achtet auf **Menschen** statt auf Fische." style=body
-      }
-      column @b3 fill=$step stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
-        text @b3_kopf "Industrie-Inspektion" style=h2 align=left color=$ink
-        text @b3_text "Der Anomaliedetektor **D2Neighbors** stützt seinen Score teils auf **hochfrequentes Rauschen**, das mit Defekten nichts zu tun hat." style=body
-      }
-    }
-    text @kern "**Gefunden ohne Labels**, direkt im unüberwachten Modell. Ein Fehler dort **vererbt sich** auf alle Modelle, die darauf aufbauen." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
-    text @quelle "Quellen: Kauffmann et al. (2025), Results, Tab. 1 und 2" style=caption
-  }
-  notes """
-    - Röntgen kennt ihr aus der Zwischenpräsi, hier nur zur Einordnung
-    - Ganz rechts ist der Fall, der IDS am nächsten kommt: **Anomalieerkennung**
-    - MVTec-AD: Bilder von Industrieteilen, Aufgabe: Defekte finden
-    - Foundation Models werden oft weiterverwendet → ein Clever-Hans-Effekt steckt dann in jeder Anwendung
-  """
-}
-
-slide @schritte layout=content {
-  fill @title "Vier Schritte am Beispiel D2Neighbors"
-  column @inhalt within=content gap=28 {
-    row @kette h=330 gap=64 {
-      column @s1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=14 {
-        row {
-          text @n1 "1" fill=$step radius=32 w=64 h=64 size=32 align=center valign=middle
-          text @h1 "**Erklären**" size=28 valign=middle pad=12
-        }
-        text @t1 "LRP mit virtueller Schicht: Der Score stützt sich stark auf **hohe Frequenzen**." size=22
-      }
-      column @s2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=14 {
-        row {
-          text @n2 "2" fill=$step radius=32 w=64 h=64 size=32 align=center valign=middle
-          text @h2 "**Verdacht**" size=28 valign=middle pad=12
-        }
-        text @t2 "Diese Frequenzen sind für Defekte **irrelevant**. Möglicher Clever-Hans-Effekt." size=22
-      }
-      column @s3 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=14 {
-        row {
-          text @n3 "3" fill=$step radius=32 w=64 h=64 size=32 align=center valign=middle
-          text @h3 "**Bestätigen**" size=28 valign=middle pad=12
-        }
-        text @t3 "Bilder mit Antialiasing verkleinern, wie nach einem **Software-Update**.\nF1: 0,91 → **0,82**\nÜbersehen: 4 % → **23 %**" size=22
-      }
-      column @s4 fill=$step stroke=$border stroke.width=2 radius=32 pad=28 gap=14 {
-        row {
-          text @n4 "4" fill=#FFFFFF radius=32 w=64 h=64 size=32 align=center valign=middle
-          text @h4 "**Beheben**" size=28 valign=middle pad=12
-        }
-        text @t4 "Eine **Blur-Schicht** vor dem Modell filtert die hohen Frequenzen.\nF1 nach dem Update: **0,92**" size=22
-      }
-    }
-    text @ursache "**Ursache im Modell:** Distanzen können keine Unempfindlichkeit gegen irrelevante Richtungen in den Daten aufbauen. Auch PatchCore fällt nach dem Update (0,92 → 0,86)." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
-    text @quelle "Quellen: Kauffmann et al. (2025), Abb. 4, Tab. 2 und Abschn. „Anomaly detection“" style=caption
-  }
-  arrow @q1 x=@s1.right+10 y=@s1.cy x2=@s2.left-10 y2=@s2.cy stroke=$primary stroke.width=6
-  arrow @q2 x=@s2.right+10 y=@s2.cy x2=@s3.left-10 y2=@s3.cy stroke=$primary stroke.width=6
-  arrow @q3 x=@s3.right+10 y=@s3.cy x2=@s4.left-10 y2=@s4.cy stroke=$primary stroke.width=6
-  notes """
-    - Hier kommt der Verdacht **aus der Erklärung**. Beim Röntgen-Fall kam er aus schlechten Werten auf einer Untergruppe
-    - Antialiasing schneidet hohe Frequenzen ab, die Datenqualität wird sogar **besser**
-    - Trotzdem fehlen dem Modell danach die Frequenzen, auf die es sich stützt → Score sinkt, Defekte werden übersehen
-    - Blur-Schicht: Behebung **am Modell**, nicht an den Daten
-    - Distanzen sind Baustein vieler Anomaliedetektoren, weil sie keine Angriffs- bzw. Defektbeispiele brauchen
-  """
-}
-
-// ================================================================ FF3
-section "Vertrauen"
-
-slide @vertrauen layout=content {
-  fill @title "Kann man der Erklärung trauen?"
+slide @lrpdistanz layout=content {
+  fill @title "LRP für einen Distanz-Detektor"
   column @inhalt within=content gap=24 {
-    row @teile gap=$gap {
-      column @links span=1 gap=16 {
-        text @v1 "**Konsistenz:** Stimmt die SHAP-Rangfolge mit der Permutation Importance überein?" size=22 fill=$panel stroke=$border stroke.width=2 radius=28 pad=24
-        text @v2 "**Faithfulness:** Ohne die wichtigsten Merkmale neu trainieren. Fällt die Leistung deutlich?" size=22 fill=$panel stroke=$border stroke.width=2 radius=28 pad=24
-        text @v3 "**Robustheit:** Gleiche Erklärung nach erneutem Training? Wie wichtig wird ein **eingefügtes Scheinmerkmal**?" size=22 fill=$panel stroke=$border stroke.width=2 radius=28 pad=24
+    row @kette h=120 gap=80 {
+      text @c1 "**Merkmale** x" size=24 align=center valign=middle fill=$panel stroke=$border stroke.width=2 radius=28
+      text @c2 "**Distanzen** zu den Trainingsflows uⱼ" size=24 align=center valign=middle fill=$panel stroke=$border stroke.width=2 radius=28
+      text @c3 "**Soft-Min** über die Distanzen" size=24 align=center valign=middle fill=$panel stroke=$border stroke.width=2 radius=28
+      text @c4 "**Score** s(x)" size=24 align=center valign=middle fill=$step stroke=$border stroke.width=2 radius=28
+    }
+    text @neural "**Neuralisierung:** Das Modell wird als kleines Netz aus zwei Schichten geschrieben. Für beide Schichten gibt es eigene LRP-Regeln." size=23 fill=$panel stroke=$border stroke.width=2 radius=28 pad=24
+    row @schritte gap=$gap {
+      column @s1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=14 {
+        text @s1_kopf "Schritt 1: Score auf Nachbarn" style=h2 align=left color=$ink size=28
+        math @f1 size=40 """R_j = \frac{f(d_j)}{\sum_k f(d_k)}\; s(x)"""
+        text @s1_text "f fällt mit dem Abstand. Die **nächsten** Trainingsflows bekommen den größten Teil." size=21
       }
-      column @rechts span=1.15 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=14 {
-        text @r_kopf "Auch ohne Labels prüfbar?" style=h2 align=left color=$ink
-        table @ohne style=table size=21 pad=14 cols="2.6,1.5" header.fill=$step border=$border {
-          row "**Kriterium**" "**Ohne Labels**"
-          row "Stabilität über Trainingsläufe" "ja"
-          row "Bestätigung durch Eingriff" "ja"
-          row "Analyse über viele Beispiele" "ja"
-          row "Konsistenz, Faithfulness" "nur mit Ersatz für die Kennzahl"
-        }
+      column @s2 fill=$step stroke=$border stroke.width=2 radius=32 pad=28 gap=14 {
+        text @s2_kopf "Schritt 2: Nachbar auf Merkmale" style=h2 align=left color=$ink size=28
+        math @f2 size=40 """R_i = \sum_j \frac{(x_i - u_{j,i})^2}{\lVert x - u_j \rVert^2}\; R_j"""
+        text @s2_text "Jedes Merkmal bekommt seinen **Anteil am quadrierten Abstand**." size=21
       }
     }
-    text @befund "**Befund:** Hohe Erkennungsleistung garantiert **keine** verlässlichen Erklärungen. Logistische Regression erklärt am stabilsten, erkennt aber am schlechtesten." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
-    text @quelle "Quellen: Maseno et al. (2026), Abschn. 3 und 6; Warnecke et al. (2020); Kauffmann et al. (2025); Lapuschkin et al. (2019). Tabelle rechts: eigene Einordnung" style=caption
+    text @quelle "Quellen: Kauffmann et al. (2020); Kauffmann et al. (2025), Methods, Gl. 3 und 4 (ohne virtuelle Schicht, ε weggelassen)" style=caption
+  }
+  arrow @p1 x=@c1.right+12 y=@c1.cy x2=@c2.left-12 y2=@c2.cy stroke=$primary stroke.width=6
+  arrow @p2 x=@c2.right+12 y=@c2.cy x2=@c3.left-12 y2=@c3.cy stroke=$primary stroke.width=6
+  arrow @p3 x=@c3.right+12 y=@c3.cy x2=@c4.left-12 y2=@c4.cy stroke=$primary stroke.width=6
+  notes """
+    - Kauffmann 2020: „Neuralisierung“ von One-Class-Modellen, damit LRP anwendbar wird
+    - d_j = quadrierter Abstand zum Trainingsflow u_j
+    - Schritt 1 heißt im Paper „min-take-most“: der nächste Nachbar nimmt fast alles
+    - Schritt 2 ist bei euklidischem Abstand einfach: Abstand ist eine Summe über die Merkmale, jedes bekommt seinen Summanden
+    - Kein Training, keine Näherung: die Zerlegung ist **exakt**
+    - Merken: Schritt 2 brauchen wir gleich für Flows
+  """
+}
+
+// ================================================================ Basispaper
+section "Basispaper"
+
+slide @d2erklaeren layout=content {
+  fill @title "D2Neighbors: Erklären und Verdacht"
+  column @inhalt within=content gap=24 {
+    text @fall "**Fall aus dem Basispaper:** D2Neighbors erkennt Defekte auf Bildern von Industrieteilen (MVTec-AD) mit F1 0,91." style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=28
+    row @teile gap=$gap {
+      column @v fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=14 {
+        text @v_kopf "Virtuelle Schicht" style=h2 align=left color=$ink size=30
+        text @v_text "Eine eingefügte **DCT** und ihre Umkehrung ändern die Vorhersage nicht. Der Abstand zerfällt dann in **Frequenzen** vₖ:" size=22
+        math @fv size=38 """R_k = \sum_j \frac{\big(v_k^{\top}(x - u_j)\big)^2}{\lVert x - u_j \rVert^2}\; R_j"""
+        text @v_text2 "Dieselbe Idee wie Schritt 2, nur pro Frequenz statt pro Pixel." size=21
+      }
+      column @e fill=$step stroke=$border stroke.width=2 radius=32 pad=28 gap=14 {
+        text @e_kopf "Was LRP zeigt" style=h2 align=left color=$ink size=30
+        text @e_text "Ein großer Teil des Scores kommt aus **hohen Frequenzen**, also aus feinem Rauschen im Bild." size=22
+        text @verdacht "**Verdacht:** Für Defekte sind diese Frequenzen irrelevant. Möglicher Clever-Hans-Effekt." size=22 fill=#FFFFFF radius=20 pad=20
+      }
+    }
+    text @quelle "Quellen: Kauffmann et al. (2025), Abb. 4, Methods; Vielhaben et al. (2024)" style=caption
   }
   notes """
-    - Maseno: Audit-Framework für XAI in IDS, UNSW-NB15 und ToN-IoT, XGBoost, RF, LR
-    - In IDS-Arbeiten wird XAI meist nur **beschreibend** eingesetzt, mit Grafiken
-    - Radarprofil fasst die drei Dimensionen zusammen
-    - RF: schwächste Übereinstimmung zwischen SHAP und Permutation Importance
-    - Warnecke ergänzt Kriterien für Security: Vollständigkeit, Stabilität, Robustheit, Effizienz
-    - Einschränkung: Maseno und Warnecke untersuchen **überwachte** Modelle
-    - Ohne Labels: Faithfulness per Neutraining braucht eine Kennzahl für den Anomalie-Score
-    - Eingriff: Kauffmann (Resize), Analyse über viele Beispiele: SpRAy (Lapuschkin)
+    - DCT: zerlegt ein Bild in Frequenzen (grob bis fein), wie bei JPEG
+    - Weil die DCT orthogonal ist, ändert DCT plus Umkehrung nichts: Multiplikation mit der Einheitsmatrix
+    - Methode stammt von Vielhaben (2024) für Zeitreihen
+    - Hier kommt der Verdacht **aus der Erklärung**, ohne dass vorher Werte auffällig waren
+  """
+}
+
+slide @d2bestaetigen layout=content {
+  fill @title "D2Neighbors: Bestätigen und Beheben"
+  column @inhalt within=content gap=24 {
+    row @teile h=380 gap=$gap {
+      column @b fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
+        text @b_kopf "Bestätigen durch Eingriff" style=h2 align=left color=$ink
+        text @b_text "Bilder mit **Antialiasing** verkleinern, wie nach einem Software-Update. Die hohen Frequenzen fallen weg." style=body
+        table @bt style=table size=22 pad=12 cols="2,1,1" header.fill=$step border=$border {
+          row "" "**vorher**" "**nachher**"
+          row "F1" "0,91" "**0,82**"
+          row "Übersehene Defekte" "4 %" "**23 %**"
+        }
+      }
+      column @h fill=$step stroke=$border stroke.width=2 radius=32 pad=32 gap=14 {
+        text @h_kopf "Beheben am Modell" style=h2 align=left color=$ink
+        text @h_text "Eine **Blur-Schicht** vor dem Modell filtert die hohen Frequenzen heraus." style=body
+        text @h_wert "F1 nach dem Update: **0,92**" style=lead
+      }
+    }
+    text @ursache "**Ursache im Modell:** Eine Distanz zählt jede Abweichung voll mit. Sie kann nicht lernen, eine irrelevante Richtung in den Daten zu ignorieren. Auch PatchCore fällt nach dem Update (0,92 → 0,86)." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
+    text @quelle "Quellen: Kauffmann et al. (2025), Tab. 2 und Abschn. zur Anomalieerkennung" style=caption
+  }
+  notes """
+    - Antialiasing verbessert die Datenqualität sogar, trotzdem bricht das Modell ein
+    - Grund: Die Frequenzen, auf die sich der Score stützt, sind weg → Score sinkt → Defekte übersehen
+    - In der Industrie heißt das: defekte Teile laufen weiter durch die Produktion
+    - Behebung direkt im Modell, davon profitieren alle Anwendungen darauf
+    - Kernsatz für die Übertragung: Distanzen haben **keine Invarianzen**
   """
 }
 
 // ================================================================ Übertragung
 section "Übertragung"
 
-slide @uebertragung layout=content {
-  fill @title "Vom Bild zum Netz"
+slide @rechnung layout=content {
+  fill @title "Dieselbe Rechnung auf Flow-Merkmalen"
   column @inhalt within=content gap=24 {
-    table @tab style=table size=20 pad=14 cols="1.2,2.4,3,2.8" header.fill=$step stripe=$panel border=$border {
-      row "**Schritt**" "**Basispaper (Bilder)**" "**Anomaliebasiertes IDS**" "**Hürde**"
-      row "**Erklären**" "LRP, virtuelle Schicht für Frequenzen" "LRP auf Flow-Merkmalen, virtuelle Schicht für Zeitreihen" "Merkmale korreliert, keine Sichtprüfung"
-      row "**Verdacht**" "Relevanz auf Rauschen statt auf Defekten" "Relevanz auf TTL, Ports oder Artefakten der Flow-Bildung" "braucht Wissen über Testnetz und Datensatz"
-      row "**Bestätigen**" "anderes Resize-Verfahren" "anderes Netz, anderer Mitschnitt, andere Tool-Konfiguration" "keine Ground Truth im echten Netz"
-      row "**Beheben**" "Blur-Schicht vor dem Modell" "verdächtiges Merkmal maskieren oder normalisieren" "Modell weicht auf den nächsten Shortcut aus"
+    text @setup "Ein neuer Flow und sein nächster normaler Nachbar. Bei Flows braucht es **keine virtuelle Schicht**: Schritt 2 liefert direkt die Relevanz jedes Merkmals." style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=28
+    table @rt style=table size=22 pad=14 cols="2.4,1.4,1.4,1.6,1.9" header.fill=$step stripe=$panel border=$border {
+      row "**Merkmal**" "**Neuer Flow**" "**Nachbar**" "**Anteil roh**" "**Anteil standardisiert**"
+      row "Bytes im Flow" "1.500" "900" "**98,9 %**" "< 0,1 %"
+      row "Pakete" "10" "12" "< 0,1 %" "< 0,1 %"
+      row "Header-Feld, z. B. TTL" "64" "128" "1,1 %" "**> 99,9 %**"
     }
-    text @bisher "**Bisherige XAI für Anomalie-IDS** (SHAP für Autoencoder, GEE, DeepAID) erklärt **einzelne Alarme** für Analysten. Eine gezielte Suche nach Clever-Hans-Effekten wie im Basispaper gibt es dort nicht." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
-    text @quelle "Quellen: Kauffmann et al. (2025); Vielhaben et al. (2024); Jacobs et al. (2022); Antwarg et al. (2020); Nguyen et al. (2019); Han et al. (2021). Spalten 3 und 4: eigene Übertragung" style=caption
+    row @lehre gap=$gap {
+      text @l1 "**Roh** dominieren große Zahlen: Die Bytes erklären fast den ganzen Score." style=body fill=$panel stroke=$border stroke.width=2 radius=28 pad=24
+      text @l2 "**Standardisiert** dominiert, was im Training **kaum streut**: Die TTL ist im Testnetz fast konstant." style=body fill=$step stroke=$border stroke.width=2 radius=28 pad=24
+    }
+    text @quelle "Zahlen erfunden, ein Nachbar. Streuung im Normalverkehr angenommen: Bytes 2.000, Pakete 50, TTL 2. Formel: Kauffmann et al. (2025), Methods, Gl. 4" style=caption
   }
   notes """
-    - Kauffmann selbst halten die Übertragung auf andere Datenarten für naheliegend („straightforward“)
-    - Distanzbasierte Detektoren (kNN): Neuralisierung wie bei D2Neighbors
-    - Autoencoder (Kitsune) sind schon neuronale Netze, LRP direkt anwendbar
-    - Bestätigen ist der schwierigste Schritt: Bei Bildern reicht ein anderes Resize, im Netz braucht es anderen Verkehr
-    - Beheben: Jacobs zeigen, dass das Modell nach dem Entfernen einen neuen Shortcut findet
-    - GEE: VAE auf NetFlow (UGR16); DeepAID: Interpretation und Verbesserung, u. a. weniger Fehlalarme
+    - Rechnung roh: Differenzen 600, 2, 64 → Quadrate 360.000, 4, 4.096 → Anteile 98,9 %, 0,0 %, 1,1 %
+    - Standardisiert (durch Streuung geteilt): 0,3, 0,04, 32 → Quadrate 0,09, 0,0016, 1.024 → TTL > 99,9 %
+    - In beiden Fällen entscheidet die **Vorverarbeitung**, welches Merkmal den Score trägt, nicht der Angriff
+    - LRP macht das in einem Schritt sichtbar, ganz ohne Labels
+    - Hinweis: Die CSV von CIC-IDS-2017 enthält keine TTL. Vergleichbar ist dort z. B. die initiale TCP-Fenstergröße (Init Win Bytes), die Engelen als Shortcut-Merkmal fanden
   """
 }
 
-slide @diskussion layout=content {
-  fill @title "Hürden und Diskussion"
+slide @zusammen layout=content {
+  fill @title "Wo Daten und Modell zusammenkommen"
   column @inhalt within=content gap=24 {
-    row @teile gap=$gap {
-      column @h fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=12 {
-        text @h_kopf "Was Netzwerkdaten schwerer machen" style=h2 align=left color=$ink
-        list @h_liste style=body size=22 line=1.4 {
-          item "**Keine Sichtprüfung:** Flow-Merkmale sind Zahlen, kein Bild, auf dem man den Fehler sieht"
-          item "**Korrelierte Merkmale:** Ohne die fünf wichtigsten Merkmale verlieren RF und XGBoost kaum Leistung"
-          item "**Normal ändert sich:** Netzverkehr ist heterogen und verändert sich ständig"
-          item "**Angreifer passen sich an:** Ein RST nach dem Port Scan reicht, um die Regel zu umgehen"
-        }
+    row @kette h=230 gap=80 {
+      column @z1 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=10 {
+        text @z1_kopf "Daten" style=h2 align=left color=$ink size=30
+        text @z1_text "Ein Merkmal ist im Testnetz fast **konstant**, z. B. die TTL." size=22
       }
-      column @u fill=$panel stroke=$border stroke.width=2 radius=32 pad=32 gap=12 {
-        text @u_kopf "Daten oder Modell?" style=h2 align=left color=$ink
-        text @u1 "**IDS-Literatur:** Ursache in den **Daten**, z. B. Testnetz, Labeling, Flow-Bildung" style=body
-        text @u2 "**Basispaper:** Ursache im **Modell**, Distanzen ohne Unempfindlichkeit gegen Störungen" style=body
-        text @u3 "Anomaliebasierte IDS sind oft distanzbasiert und lernen aus denselben Datensätzen. Sie tragen **beide Risiken**." style=body fill=$step radius=20 pad=20
+      column @z2 fill=$panel stroke=$border stroke.width=2 radius=32 pad=28 gap=10 {
+        text @z2_kopf "Modell" style=h2 align=left color=$ink size=30
+        text @z2_text "Die Distanz zählt **jede Abweichung** voll mit, auch eine harmlose." size=22
+      }
+      column @z3 fill=$step stroke=$border stroke.width=2 radius=32 pad=28 gap=10 {
+        text @z3_kopf "Score" style=h2 align=left color=$ink size=30
+        text @z3_text "Das Merkmal **dominiert** den Score. Jeder Flow mit anderer TTL wird zum Alarm." size=22
       }
     }
-    text @grenze "**Grenze von XAI:** Erklärungen liefern Hinweise. Erst ein Eingriff bestätigt sie, und ein fehlender Fund beweist nichts." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
-    text @quelle "Quellen: Maseno et al. (2026), Abschn. 6.1.3; Engelen et al. (2021), Abschn. I; Jacobs et al. (2022), Abschn. 3 und 7.4; Kauffmann et al. (2025)" style=caption
+    table @schritte style=table size=21 pad=12 cols="1.3,3.6,3.2" header.fill=$step stripe=$panel border=$border {
+      row "**Schritt**" "**Auf Flow-Merkmalen**" "**Hürde**"
+      row "Erklären" "Schritt 2 direkt pro Merkmal" "korrelierte Merkmale teilen sich die Relevanz"
+      row "Bestätigen" "Verkehr aus einem anderen Netz oder von anderen Betriebssystemen" "keine Ground Truth im echten Netz"
+      row "Beheben" "Merkmal maskieren oder anders skalieren" "Modell weicht auf den nächsten Shortcut aus"
+    }
+    text @quelle "Eigene Überlegung auf Grundlage von Kauffmann et al. (2025) und Jacobs et al. (2022), Abschn. 7.4" style=caption
+  }
+  arrow @q1 x=@z1.right+12 y=@z1.cy x2=@z2.left-12 y2=@z2.cy stroke=$primary stroke.width=6
+  arrow @q2 x=@z2.right+12 y=@z2.cy x2=@z3.left-12 y2=@z3.cy stroke=$primary stroke.width=6
+  notes """
+    - In der IDS-Literatur liegt die Ursache in den **Daten** (Testnetz), im Basispaper im **Modell** (Distanz)
+    - Distanzbasierte Anomalie-IDS haben beides, und erst zusammen entsteht der Shortcut
+    - Das ist die zentrale Überlegung meiner Arbeit für die Übertragung, als eigene Einordnung gekennzeichnet
+    - Beheben: Jacobs zeigen, dass nPrintML ohne TTL die TCP-Optionen nutzt (F1 0,99)
+    - Bestätigen ist der schwierigste Schritt: Bei Bildern reicht ein anderes Resize, im Netz braucht es anderen Verkehr
+  """
+}
+
+slide @grenzen layout=content {
+  fill @title "Grenzen"
+  column @inhalt within=content gap=24 {
+    row @teile h=360 gap=$gap {
+      use @g1 panel title="Bestätigen ist teuer" body="Ohne zweites Netz oder anderen Mitschnitt bleibt es beim **Verdacht**. Im echten Netz fehlt die Ground Truth."
+      use @g2 panel title="Merkmale hängen zusammen" body="Ohne die fünf wichtigsten Merkmale verlieren RF und XGBoost **kaum Leistung**. Ein Shortcut kann sich auf mehrere Merkmale verteilen."
+      use @g3 panel title="Eine Erklärung allein reicht nicht" body="Findet man keinen Shortcut, ist das Modell nicht vertrauenswürdig. Ob die Erklärung selbst stimmt, muss man **eigens prüfen**."
+    }
+    text @kern "**Erklärungen liefern Hinweise.** Erst ein Eingriff bestätigt sie, und dafür braucht es Wissen über das Netz und den Datensatz." style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
+    text @quelle "Quellen: Kauffmann et al. (2025); Maseno et al. (2026), Abschn. 6.1.3; Jacobs et al. (2022), Abschn. 3" style=caption
   }
   notes """
-    - Korrelierte Merkmale: Maseno, Top-5 entfernt, RF und XGBoost verlieren nur ca. 0,06 bis 0,07
-    - Heißt: Relevanz verteilt sich, ein Shortcut kann sich hinter mehreren Merkmalen verstecken
-    - Concept Drift: Profil von „normal“ veraltet, Abweichungen sind dann nicht automatisch Angriffe
-    - Daten vs. Modell ist die zentrale Spannung der Arbeit (Kap. 7)
-    - Grenze: Domänenwissen nötig, Bestätigungsfehler möglich
+    - Bestätigen: Kauffmann konnten den Eingriff im Labor simulieren, bei Netzwerkdaten braucht es echten anderen Verkehr
+    - Korreliert: Maseno, Top-5-Merkmale entfernt, Leistung fällt bei RF und XGBoost nur um ca. 0,06 bis 0,07
+    - Kein Fund ist kein Beweis: Jacobs, Abschn. 3
+    - Maseno zeigen außerdem: hohe Erkennungsleistung heißt nicht, dass die Erklärungen verlässlich sind
   """
 }
 
@@ -446,19 +430,19 @@ section "Fazit"
 slide @fazit layout=content {
   fill @title "Fazit und Ausblick"
   column @inhalt within=content gap=24 {
-    text @antwort "**Antwort auf die Leitfrage:** XAI-Methoden eignen sich, um Clever-Hans-Effekte in anomaliebasierten IDS **aufzuspüren**. Für einen Nachweis braucht es zusätzlich einen Eingriff." style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=32
+    text @antwort "**Antwort auf die Leitfrage:** XAI-Methoden eignen sich, um Clever-Hans-Effekte in distanzbasierten Anomalie-IDS **aufzuspüren**. Für einen Nachweis braucht es zusätzlich einen Eingriff." style=lead fill=$panel stroke=$border stroke.width=2 radius=32 pad=32
     row @teile h=240 gap=$gap {
-      use @f1 panel title="Übertragbar" body="Neuralisierung und LRP für distanz- und rekonstruktionsbasierte Detektoren, dazu das Vorgehen in **vier Schritten**"
-      use @f2 panel title="Voraussetzungen" body="Wissen über Testnetz und Datensatz, ein **zweites Netz** zum Bestätigen, Kriterien, die **ohne Labels** prüfbar sind"
-      use @f3 panel title="Offen" body="Kein **empirischer Nachweis** an Netzwerkdaten. Faithfulness ohne Labels messen"
+      use @f1 panel title="Übertragbar" body="Die LRP-Regeln für Distanzen gelten auf Flow-Merkmalen **direkt**, sogar ohne virtuelle Schicht"
+      use @f2 panel title="Voraussetzungen" body="Vorverarbeitung und Testnetz kennen, **anderer Verkehr** zum Bestätigen"
+      use @f3 panel title="Offen" body="Kein **empirischer Nachweis** an echten Netzwerkdaten"
     }
-    text @ausblick "**Ausblick:** LRP an einem kNN-Detektor, trainiert auf dem Normalverkehr von CIC-IDS-2017. Findet die Erklärung die bekannten Shortcuts?" style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
+    text @ausblick "**Ausblick:** Das Rechenbeispiel mit echten Daten: kNN-Detektor auf dem Normalverkehr von CIC-IDS-2017, Relevanz pro Merkmal mit LRP. Tauchen die bekannten Shortcuts auf?" style=lead fill=$step stroke=$border stroke.width=2 radius=32 pad=32
   }
   notes """
     - Entwurf: Die endgültige Antwort hängt von Kap. 6 der Ausarbeitung ab
     - Eignung: als **Suchwerkzeug** ja, als Beweis allein nein
-    - Ausblick bietet sich an, weil die Shortcuts auf CIC-IDS-2017 bekannt sind (TTL, Flow-Reste) und damit als Prüfstein dienen
-    - Montag in CIC-IDS-2017 enthält nur normalen Verkehr
+    - Montag in CIC-IDS-2017 enthält nur normalen Verkehr, gut als Trainingsmenge
+    - Die bekannten Shortcuts (Header-Felder, Flow-Reste) wären der Prüfstein
   """
 }
 
@@ -472,25 +456,15 @@ section "Quellen"
 
 slide @quellen layout=content {
   fill @title "Quellen"
-  row @spalten within=content gap=32 {
-    list @lit1 style=body size=19 bullet=none line=1.3 fill=$panel stroke=$border stroke.width=2 pad=28 {
-      item "**Antwarg, L. et al. (2020).** Explaining Anomalies Detected by Autoencoders Using SHAP. Preprint, arXiv:1903.02407."
-      item "**Arp, D. et al. (2022).** Dos and Don’ts of Machine Learning in Computer Security. *USENIX Security Symposium*, 3971–3988."
-      item "**Bach, S. et al. (2015).** On Pixel-Wise Explanations for Non-Linear Classifier Decisions by Layer-Wise Relevance Propagation. *PLOS ONE* 10, e0130140."
-      item "**Engelen, G., Rimmer, V. & Joosen, W. (2021).** Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case Study. *IEEE Security and Privacy Workshops*, 7–12."
-      item "**Han, D. et al. (2021).** DeepAID: Interpreting and Improving Deep Learning-based Anomaly Detection in Security Applications. *ACM CCS*, 3197–3217."
-      item "**Jacobs, A. S. et al. (2022).** AI/ML for Network Security: The Emperor has no Clothes. *ACM CCS*, 1537–1551."
-      item "**Kauffmann, J., Müller, K.-R. & Montavon, G. (2020).** Towards Explaining Anomalies: A Deep Taylor Decomposition of One-Class Models. *Pattern Recognition* 101, 107198."
-      item "**Kauffmann, J. et al. (2025).** Explainable AI reveals Clever Hans effects in unsupervised learning models. *Nature Machine Intelligence* 7, 412–422."
-    }
-    list @lit2 style=body size=19 bullet=none line=1.3 fill=$panel stroke=$border stroke.width=2 pad=28 {
-      item "**Lapuschkin, S. et al. (2019).** Unmasking Clever Hans predictors and assessing what machines really learn. *Nature Communications* 10, 1096."
-      item "**Lundberg, S. & Lee, S.-I. (2017).** A Unified Approach to Interpreting Model Predictions. *NeurIPS*."
-      item "**Maseno, E. M., Sun, Y. & Wang, Z. (2026).** Reliability auditing of explanations for machine-learning-based intrusion detection systems. *J. Computer Virology and Hacking Techniques* 22, 80."
-      item "**Mirsky, Y. et al. (2018).** Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection. *NDSS*."
-      item "**Nguyen, Q. P. et al. (2019).** GEE: A Gradient-based Explainable Variational Autoencoder for Network Anomaly Detection. Preprint, arXiv:1903.06661."
-      item "**Vielhaben, J. et al. (2024).** Explainable AI for time series via Virtual Inspection Layers. *Pattern Recognition* 150, 110309."
-      item "**Warnecke, A. et al. (2020).** Evaluating Explanation Methods for Deep Learning in Security. *IEEE EuroS&P*, 158–174."
-    }
+  list @literatur within=content style=body size=20 bullet=none line=1.35 fill=$panel stroke=$border stroke.width=2 pad=36 {
+    item "**Bach, S. et al. (2015).** On Pixel-Wise Explanations for Non-Linear Classifier Decisions by Layer-Wise Relevance Propagation. *PLOS ONE* 10, e0130140."
+    item "**Engelen, G., Rimmer, V. & Joosen, W. (2021).** Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case Study. *IEEE Security and Privacy Workshops*, 7–12."
+    item "**Jacobs, A. S. et al. (2022).** AI/ML for Network Security: The Emperor has no Clothes. *ACM CCS*, 1537–1551."
+    item "**Kauffmann, J., Müller, K.-R. & Montavon, G. (2020).** Towards Explaining Anomalies: A Deep Taylor Decomposition of One-Class Models. *Pattern Recognition* 101, 107198."
+    item "**Kauffmann, J. et al. (2025).** Explainable AI reveals Clever Hans effects in unsupervised learning models. *Nature Machine Intelligence* 7, 412–422."
+    item "**Lapuschkin, S. et al. (2019).** Unmasking Clever Hans predictors and assessing what machines really learn. *Nature Communications* 10, 1096."
+    item "**Maseno, E. M., Sun, Y. & Wang, Z. (2026).** Reliability auditing of explanations for machine-learning-based intrusion detection systems. *J. Computer Virology and Hacking Techniques* 22, 80."
+    item "**Mirsky, Y. et al. (2018).** Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection. *NDSS*."
+    item "**Vielhaben, J. et al. (2024).** Explainable AI for time series via Virtual Inspection Layers. *Pattern Recognition* 150, 110309."
   }
 }
